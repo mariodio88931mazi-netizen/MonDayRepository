@@ -16,9 +16,6 @@ private:
 	bool attack;        // 攻撃中かどうかのフラグ
 	float angleDifference; // 角度の差
 
-    bool SpcialAtk;  // 必殺が打てるか
-    int SpcialGaeg;  // 必殺ゲージ
-
     float oldX;
     float oldY;
 
@@ -28,6 +25,16 @@ private:
     // スイープ判定
     float oldStartX, oldStartY;
     float oldEndX, oldEndY;
+
+
+    bool specialActive;
+    float specialX;
+    float specialY;
+    int specialTimer;
+
+    const float SPECIAL_SPEED = 55.0f;
+    const int SPECIAL_DURATION = 40;
+
 public:
     // 初期化
     void Initialize(
@@ -59,5 +66,8 @@ public:
 
 	float GetAttack() const;
 
-    void SpcialAttack() const;
+    // 必殺
+    bool StartSpecialAttack(float mouseMoveX, float mouseMoveY);
+
+    bool IsSpecialAttacking() const;
 };

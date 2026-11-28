@@ -18,14 +18,14 @@ namespace
     // --------------------------------
     const StageSpawnData BIRD_H[] =
     {
-        { StageEnemyType::Bird, -100, 200, 2.0f },
-        { StageEnemyType::Bird, -100, 250, 2.0f },
-        { StageEnemyType::Bird, -100, 300, 2.0f },
-        { StageEnemyType::Bird, -100, 350, 2.0f },
-        { StageEnemyType::Bird, -100, 400, 2.0f },
-        { StageEnemyType::Bird, -100, 450, 2.0f },
-        { StageEnemyType::Bird, -100, 500, 2.0f },
-        { StageEnemyType::Bird, -100, 550, 2.0f }
+        { StageEnemyType::Bird, -80, 200, 2.0f },
+        { StageEnemyType::Bird, -85, 250, 2.0f },
+        { StageEnemyType::Bird, -90, 300, 2.0f },
+        { StageEnemyType::Bird, -95, 350, 2.0f },
+        { StageEnemyType::Bird, -95, 400, 2.0f },
+        { StageEnemyType::Bird, -90, 450, 2.0f },
+        { StageEnemyType::Bird, -85, 500, 2.0f },
+        { StageEnemyType::Bird, -80, 550, 2.0f }
     };
 
     // --------------------------------
@@ -93,14 +93,14 @@ const StageSpawnData* StageManager::Bird_V(int& count)
 {
     static const StageSpawnData enemies[] =
     {
-        { StageEnemyType::Bird, -100, 200, 2.0f },
-        { StageEnemyType::Bird, -100, 550, 2.0f },
-        { StageEnemyType::Bird, -100, 500, 2.0f },
+        { StageEnemyType::Bird, -85, 200, 2.0f },
+        { StageEnemyType::Bird, -90, 550, 2.0f },
+        { StageEnemyType::Bird, -95, 500, 2.0f },
         { StageEnemyType::Bird, -100, 250, 2.0f },
         { StageEnemyType::Bird, -100, 300, 2.0f },
-        { StageEnemyType::Bird, -100, 450, 2.0f },
-        { StageEnemyType::Bird, -100, 350, 2.0f },
-        { StageEnemyType::Bird, -100, 400, 2.0f }
+        { StageEnemyType::Bird, -95, 450, 2.0f },
+        { StageEnemyType::Bird, -90, 350, 2.0f },
+        { StageEnemyType::Bird, -85, 400, 2.0f }
     };
 
     count = sizeof(enemies) / sizeof(enemies[0]);

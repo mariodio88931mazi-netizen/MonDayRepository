@@ -1,6 +1,7 @@
 #include "Sword.h"
 #include "DxLib.h"
 #include <string>
+#include <cmath>
 #include<math.h>
 
 // 円周率
@@ -44,12 +45,48 @@ void Sword::Initialize(
 
     oldEndX = x + swordLength * cosf(angle);
     oldEndY = y + swordLength * sinf(angle);
+
+    specialActive = false;
+    specialX = 0.0f;
+    specialY = 0.0f;
+    specialTimer = 0;
 }
 
 // 剣の移動・角度
 
 void Sword::Update()
 {
+    // 必殺技中
+    if (specialActive)
+    {
+        // 前フレームの剣の線分を保存
+        GetSwordSegment(
+            oldStartX, oldStartY,
+            oldEndX, oldEndY
+        );
+
+        // 必殺技方向へ高速移動
+        x += specialX * SPECIAL_SPEED;
+        y += specialY * SPECIAL_SPEED;
+
+        attack = true;
+
+        // 残り時間を減らす
+        specialTimer--;
+
+        if (specialTimer <= 0)
+        {
+            specialActive = false;
+            attack = false;
+
+            // 通常操作に戻すため座標を更新
+            oldX = x;
+            oldY = y;
+        }
+
+        return;
+    }
+
     // 前フレームの剣の線分を保存
     GetSwordSegment(
         oldStartX, oldStartY,
@@ -222,7 +259,38 @@ float Sword::GetAttack() const
 	return attack;
 }
 
-void Sword::SpcialAttack() const
+// 必殺
+bool Sword::StartSpecialAttack(float mouseMoveX, float mouseMoveY)
 {
-    //DrawCircle()
+    if (specialActive)
+    {
+        return false;
+    }
+
+    float length = sqrtf(
+        mouseMoveX * mouseMoveX +
+        mouseMoveY * mouseMoveY
+    );
+
+    // マウスがほとんど動いていない場合
+    if (length < 0.1f)
+    {
+        return false;
+    }
+
+    // マウス移動方向の逆向き
+    specialX = -mouseMoveX / length;
+    specialY = -mouseMoveY / length;
+
+    specialActive = true;
+    specialTimer = SPECIAL_DURATION;
+
+    attack = true;
+
+    return true;
+}
+
+bool Sword::IsSpecialAttacking() const
+{
+    return specialActive;
 }
