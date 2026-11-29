@@ -4,6 +4,43 @@
 #include <cmath>
 #include<math.h>
 
+namespace
+{
+    float PointToSegmentDistance(
+        float px, float py,
+        float ax, float ay,
+        float bx, float by)
+    {
+        float abX = bx - ax;
+        float abY = by - ay;
+
+        float apX = px - ax;
+        float apY = py - ay;
+
+        float lengthSquared = abX * abX + abY * abY;
+
+        if (lengthSquared == 0.0f)
+        {
+            float dx = px - ax;
+            float dy = py - ay;
+            return sqrtf(dx * dx + dy * dy);
+        }
+
+        float t = (apX * abX + apY * abY) / lengthSquared;
+
+        if (t < 0.0f) t = 0.0f;
+        if (t > 1.0f) t = 1.0f;
+
+        float closestX = ax + t * abX;
+        float closestY = ay + t * abY;
+
+        float dx = px - closestX;
+        float dy = py - closestY;
+
+        return sqrtf(dx * dx + dy * dy);
+    }
+}
+
 // 円周率
 #define DX_PI_F 3.14159265358979323846f
 // 剣の初期化
@@ -167,21 +204,6 @@ void Sword::Update()
         }
     }
 
-    // 現在の剣の線分を取得
-    float startX, startY, endX, endY;
-
-    GetSwordSegment(
-        startX, startY,
-        endX, endY
-    );
-
-    // 現在の線分を次のフレーム用に保存
-    oldStartX = startX;
-    oldStartY = startY;
-
-    oldEndX = endX;
-    oldEndY = endY;
-
     // 次のフレーム用にプレイヤー位置も保存
     oldX = x;
     oldY = y;
@@ -293,4 +315,76 @@ bool Sword::StartSpecialAttack(float mouseMoveX, float mouseMoveY)
 bool Sword::IsSpecialAttacking() const
 {
     return specialActive;
+}
+
+bool Sword::CheckHit(
+    float enemyX,
+    float enemyY,
+    float enemyRadius) const
+{
+    if (!attack)
+    {
+        return false;
+    }
+
+    // 前フレームの剣
+    float oldSX = oldStartX;
+    float oldSY = oldStartY;
+    float oldEX = oldEndX;
+    float oldEY = oldEndY;
+
+    // 現在の剣
+    float nowSX, nowSY, nowEX, nowEY;
+
+    GetSwordSegment(
+        nowSX, nowSY,
+        nowEX, nowEY
+    );
+
+    // 剣の根元と先端、それぞれの移動距離
+    float rootMove = sqrtf(
+        (nowSX - oldSX) * (nowSX - oldSX) +
+        (nowSY - oldSY) * (nowSY - oldSY)
+    );
+
+    float tipMove = sqrtf(
+        (nowEX - oldEX) * (nowEX - oldEX) +
+        (nowEY - oldEY) * (nowEY - oldEY)
+    );
+
+    // 大きい方の移動距離を使用
+    float maxMove = (rootMove > tipMove) ? rootMove : tipMove;
+
+    // 移動距離に応じて判定回数を増やす
+    int steps = (int)ceilf(maxMove / 8.0f);
+
+    if (steps < 1)
+    {
+        steps = 1;
+    }
+
+    // 前フレームから現在までを分割して判定
+    for (int i = 0; i <= steps; i++)
+    {
+        float t = (float)i / steps;
+
+        float sx = oldSX + (nowSX - oldSX) * t;
+        float sy = oldSY + (nowSY - oldSY) * t;
+
+        float ex = oldEX + (nowEX - oldEX) * t;
+        float ey = oldEY + (nowEY - oldEY) * t;
+
+        float distance = PointToSegmentDistance(
+            enemyX, enemyY,
+            sx, sy,
+            ex, ey
+        );
+
+        if (distance <= enemyRadius + 12.0f)
+        {
+            return true;
+        }
+    }
+
+    return false;
 }

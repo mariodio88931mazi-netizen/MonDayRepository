@@ -70,4 +70,10 @@ public:
     bool StartSpecialAttack(float mouseMoveX, float mouseMoveY);
 
     bool IsSpecialAttacking() const;
+
+    // “G‚Æ‚Ì“–‚½‚è”»’è
+    bool CheckHit(float enemyX,
+        float enemyY,
+        float enemyRadius
+    )const;
 };
