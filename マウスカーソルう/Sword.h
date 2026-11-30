@@ -26,13 +26,14 @@ private:
     float oldStartX, oldStartY;
     float oldEndX, oldEndY;
 
-
+    // •KE
     bool specialActive;
     float specialX;
     float specialY;
-    int specialTimer;
+    int SpTimer;
+    int SpGauge;
 
-    // •KE
+  
     const float SPECIAL_SPEED = 55.0f;
     const int SPECIAL_DURATION = 40;
     const int SPECIAL_GAUGE_MAX = 5;
@@ -41,6 +42,7 @@ public:
     // ‰Šú‰»
     void Initialize(
         int graphHandle,
+        int power,
         float startX,
         float startY,
         float startAngle,
@@ -69,7 +71,7 @@ public:
 	float GetAttack() const;
 
     // •KE‹ZŠJn
-    bool StartSpecialAttack(float mouseMoveX, float mouseMoveY);
+    bool StartSpecialAttack();
 
     // •KE‹Z’†‚©
     bool IsSpecialAttacking() const;
@@ -80,5 +82,11 @@ public:
         float enemyRadius
     )const;
 
-    void DrawSpecialGauge();
+    // •KEƒQ[ƒW•\¦
+    void DrawSpecialGauge() const;
+
+    // •KEƒQ[ƒW—­‚ß
+    void AddSpecial();
+
+    void DeleteSPGraph();
 };

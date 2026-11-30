@@ -1,5 +1,6 @@
 #include "Sword.h"
 #include "DxLib.h"
+#include "ImageManager.h"
 #include <string>
 #include <cmath>
 #include<math.h>
@@ -41,11 +42,15 @@ namespace
     }
 }
 
+// 画像読み込み
+int mouseicon = ImageManager::GetMouseIcon();
+
 // 円周率
 #define DX_PI_F 3.14159265358979323846f
 // 剣の初期化
 void Sword::Initialize(
 	int graphHandle,
+    int power,
 	float startX,
 	float startY,
 	float startAngle,
@@ -86,39 +91,25 @@ void Sword::Initialize(
     specialActive = false;
     specialX = 0.0f;
     specialY = 0.0f;
-    specialTimer = 0;
+    SpTimer = 0;
+    SpGauge  = 0;
 }
 
 // 剣の移動・角度
 
 void Sword::Update()
 {
-    // 必殺技中
     if (specialActive)
     {
-        // 前フレームの剣の線分を保存
-        GetSwordSegment(
-            oldStartX, oldStartY,
-            oldEndX, oldEndY
-        );
-
-        // 必殺技方向へ高速移動
         x += specialX * SPECIAL_SPEED;
         y += specialY * SPECIAL_SPEED;
 
-        attack = true;
+        SpTimer--;
 
-        // 残り時間を減らす
-        specialTimer--;
-
-        if (specialTimer <= 0)
+        if (SpTimer <= 0)
         {
             specialActive = false;
             attack = false;
-
-            // 通常操作に戻すため座標を更新
-            oldX = x;
-            oldY = y;
         }
 
         return;
@@ -232,11 +223,6 @@ void Sword::Draw()
 		graph,
 		TRUE
 	);
-
-	// デバッグ
-	DrawFormatString(10, 560, GetColor(255, 255, 255), "Sword Angle: %f", angle);
-	DrawFormatString(10, 580, GetColor(255, 255, 255), "angleDifference: %f", angleDifference);
-	DrawFormatString(10, 600, GetColor(255, 255, 255), "tragetangle: %f", targetAngle);
 }
 
 
@@ -282,31 +268,24 @@ float Sword::GetAttack() const
 }
 
 // 必殺
-bool Sword::StartSpecialAttack(float mouseMoveX, float mouseMoveY)
+bool Sword::StartSpecialAttack()
 {
     if (specialActive)
     {
         return false;
     }
 
-    float length = sqrtf(
-        mouseMoveX * mouseMoveX +
-        mouseMoveY * mouseMoveY
-    );
+    if (SpGauge < SPECIAL_GAUGE_MAX) return false;
 
-    // マウスがほとんど動いていない場合
-    if (length < 0.1f)
-    {
-        return false;
-    }
-
-    // マウス移動方向の逆向き
-    specialX = -mouseMoveX / length;
-    specialY = -mouseMoveY / length;
+    // 剣先へ飛ばす
+    specialX = -cosf(angle);
+    specialY = -sinf(angle);
 
     specialActive = true;
-    specialTimer = SPECIAL_DURATION;
 
+    SpTimer = SPECIAL_DURATION;
+
+    SpGauge = 0;
     attack = true;
 
     return true;
@@ -389,7 +368,7 @@ bool Sword::CheckHit(
     return false;
 }
 
-void DrawSpecialGauge()
+void Sword::DrawSpecialGauge() const
 {
     int x = 1600;
     int y = 30;
@@ -427,7 +406,7 @@ void DrawSpecialGauge()
         );
 
         // たまった部分
-        if (i < specialGauge)
+        if (i < SpGauge)
         {
             DrawBox(
                 left, top,
@@ -444,6 +423,11 @@ void DrawSpecialGauge()
             white,
             FALSE
         );
+
+        if (SpGauge == 5)
+        {
+            DrawGraph(1000, 450, mouseicon, TRUE);
+        }
     }
 
     // 現在のゲージ数
@@ -452,7 +436,20 @@ void DrawSpecialGauge()
         y + 25,
         white,
         "%d / %d",
-        specialGauge,
+        SpGauge,
         SPECIAL_GAUGE_MAX
     );
+}
+
+void Sword::AddSpecial()
+{
+    if (SpGauge < SPECIAL_GAUGE_MAX)
+    {
+        SpGauge++;
+    }
+}
+
+void Sword::DeleteSPGraph()
+{
+    DeleteGraph(mouseicon);
 }

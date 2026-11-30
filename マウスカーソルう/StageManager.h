@@ -22,7 +22,11 @@ enum class BossType
 enum class SpawnPattern
 {
     Single,
-    Formation
+    V,
+    Horizontal,
+    Vertical,
+    Circle,
+    Diagonal,
 };
 
 // 敵1体の情報
@@ -40,8 +44,16 @@ struct StageWaveData
     int startTime;
     SpawnPattern pattern;
 
+    // 単体
     const StageSpawnData* enemies;
     int enemyCount;
+
+    // 艦隊
+    StageEnemyType formationType;
+    float centerX;
+    float centerY;
+    float speed;
+    int formationCount;
 };
 
 // 1ステージの情報

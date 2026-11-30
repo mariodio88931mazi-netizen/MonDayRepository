@@ -67,11 +67,6 @@ float effectY = 0.0f;
 
 bool effectHitThisAttack = false; // 1回の攻撃でエフェクトがヒットしたかどうかを追跡するフラグ
 
-// 必殺技ゲージ
-int killCount = 0;
-const int SPECIAL_KILL_MAX = 5;
-bool specialReady = false;
-
 // マウスの前フレーム座標
 int oldMouseX = 0;
 int oldMouseY = 0;
@@ -171,16 +166,13 @@ namespace
             &imgH
         );
 
-        // 必殺技の初期化
-        killCount = 0;
-        specialReady = false;
-
         GetMousePoint(&oldMouseX, &oldMouseY);
         oldRightClick = false;
 
         // 剣の初期化
         sword.Initialize(
             ImageManager::GetSwordGraph(),
+            1,
             640.0f,
             360.0f,
             angle,
@@ -258,6 +250,39 @@ namespace
         }
     }
 
+    float PointToSegmentDistance(
+        float px, float py,
+        float ax, float ay,
+        float bx, float by)
+    {
+        float abX = bx - ax;
+        float abY = by - ay;
+
+        float apX = px - ax;
+        float apY = py - ay;
+
+        float lengthSquared = abX * abX + abY * abY;
+
+        if (lengthSquared == 0.0f)
+        {
+            float dx = px - ax;
+            float dy = py - ay;
+            return sqrtf(dx * dx + dy * dy);
+        }
+
+        float t = (apX * abX + apY * abY) / lengthSquared;
+
+        if (t < 0.0f) t = 0.0f;
+        if (t > 1.0f) t = 1.0f;
+
+        float closestX = ax + t * abX;
+        float closestY = ay + t * abY;
+
+        float dx = px - closestX;
+        float dy = py - closestY;
+
+        return sqrtf(dx * dx + dy * dy);
+    }
 // ---------------------------------
 // ゲーム更新
 // ---------------------------------
@@ -277,9 +302,29 @@ void GameUpdate()
     }
 
     // ---------------------------------
-    // オブジェクト更新
+    // 必殺技の入力処理
     // ---------------------------------
 
+    int currentMouseX, currentMouseY;
+    GetMousePoint(&currentMouseX, &currentMouseY);
+
+    int mouseInput = GetMouseInput();
+    bool rightClick = (mouseInput & MOUSE_INPUT_RIGHT) != 0;
+
+    // 右クリックを押した瞬間だけ発動
+    if (rightClick && !oldRightClick)
+    {
+        sword.StartSpecialAttack();
+    }
+
+    // 次のフレーム用に保存
+    oldMouseX = currentMouseX;
+    oldMouseY = currentMouseY;
+    oldRightClick = rightClick;
+
+    // ---------------------------------
+    // オブジェクト更新
+    // ---------------------------------
 	for (auto& enemy : enemies)
 	{
 		enemy->Update();
@@ -408,7 +453,7 @@ void GameUpdate()
                     oldEndY + (endY - oldEndY) * t;
 
                 // 途中の剣と敵との距離を調べる
-                float distance = Sword::PointToSegmentDistance(
+                float distance = PointToSegmentDistance(
                     enemy->GetX(),
                     enemy->GetY(),
                     sampleStartX,
@@ -437,16 +482,8 @@ void GameUpdate()
                 {
                     score += 100;
 
-                    // 必殺技ゲージを増やす
-                    if (!specialReady)
-                    {
-                        killCount++;
-
-                        if (killCount >= SPECIAL_KILL_MAX)
-                        {
-                            specialReady = true;
-                        }
-                    }
+                    // 敵を1体倒すごとにゲージを1増やす
+                    sword.AddSpecial();
                 }
 
                 // 実際にダメージを与えた場合だけ表示
@@ -457,7 +494,10 @@ void GameUpdate()
                     text.Initialize(
                         actualDamage,
                         enemy->GetX(),
-                        enemy->GetY() - 60
+                        enemy->GetY() - 60,
+                        255,
+                        0,
+                        0
                     );
 
                     damageTexts.push_back(text);
@@ -507,7 +547,10 @@ void GameUpdate()
                         text.Initialize(
                             actualDamage,
                             player.GetX(),
-                            player.GetY() - 40
+                            player.GetY() - 40,
+                            0,
+                            0,
+                            255
                         );
                         damageTexts.push_back(text);
                     }
@@ -620,7 +663,7 @@ void GameDraw()
     // ダメージ表記
     for (auto& text : damageTexts)
     {
-        text.Draw(50*player.GetAttackPower(), 95, 236 / player.GetAttackPower());
+        text.Draw();
     }
 
     SetFontSize(25);
@@ -634,7 +677,7 @@ void GameDraw()
     );
 
     // 必殺技ゲージ描画
-    Sword::DrawSpecialGauge();
+    sword.DrawSpecialGauge();
     // DrawCollisionDebug();
 }
 

@@ -1,5 +1,65 @@
-
+#include <cmath>
 #include "StageManager.h"
+
+namespace
+{
+    // 編隊を生成する
+    void CreateFormation(
+        SpawnPattern pattern,
+        StageEnemyType type,
+        float centerX,
+        float centerY,
+        float speed,
+        int count,
+        std::vector<StageSpawnData>& result)
+    {
+        result.clear();
+
+        const float spacing = 70.0f;
+        const float radius = 150.0f;
+
+        for (int i = 0; i < count; i++)
+        {
+            float x = centerX;
+            float y = centerY;
+
+            switch (pattern)
+            {
+            case SpawnPattern::V:
+                x += (i % 2 == 0 ? -1 : 1)
+                    * ((i + 1) / 2) * spacing;
+                y += ((i + 1) / 2) * spacing * 0.5f;
+                break;
+
+            case SpawnPattern::Horizontal:
+                x += (i - (count - 1) / 2.0f) * spacing;
+                break;
+
+            case SpawnPattern::Vertical:
+                y += (i - (count - 1) / 2.0f) * spacing;
+                break;
+
+            case SpawnPattern::Circle:
+            {
+                float angle = 2.0f * 3.14159265f * i / count;
+                x += cosf(angle) * radius;
+                y += sinf(angle) * radius;
+                break;
+            }
+
+            case SpawnPattern::Diagonal:
+                x += i * spacing;
+                y += i * spacing;
+                break;
+
+            default:
+                break;
+            }
+
+            result.push_back({ type, x, y, speed });
+        }
+    }
+}
 
 namespace
 {
@@ -18,14 +78,14 @@ namespace
     // --------------------------------
     const StageSpawnData BIRD_H[] =
     {
-        { StageEnemyType::Bird, -80, 200, 2.0f },
-        { StageEnemyType::Bird, -85, 250, 2.0f },
-        { StageEnemyType::Bird, -90, 300, 2.0f },
-        { StageEnemyType::Bird, -95, 350, 2.0f },
-        { StageEnemyType::Bird, -95, 400, 2.0f },
-        { StageEnemyType::Bird, -90, 450, 2.0f },
-        { StageEnemyType::Bird, -85, 500, 2.0f },
-        { StageEnemyType::Bird, -80, 550, 2.0f }
+        { StageEnemyType::Bird, -100, 200, 2.0f },
+        { StageEnemyType::Bird, -100, 250, 2.0f },
+        { StageEnemyType::Bird, -100, 300, 2.0f },
+        { StageEnemyType::Bird, -100, 350, 2.0f },
+        { StageEnemyType::Bird, -100, 400, 2.0f },
+        { StageEnemyType::Bird, -100, 450, 2.0f },
+        { StageEnemyType::Bird, -100, 500, 2.0f },
+        { StageEnemyType::Bird, -100, 550, 2.0f }
     };
 
     // --------------------------------
@@ -165,9 +225,14 @@ void StageManager::LoadStage(int stage)
         stage1Waves[1] =
         {
             180,
-            SpawnPattern::Formation,
-            birdEnemies,
-            birdCount
+            SpawnPattern::Vertical,
+            nullptr,
+            0,
+            StageEnemyType::Bird,
+            -100.0f,
+            375.0f,
+            2.0f,
+            8
         };
 
         stage1Waves[2] =
@@ -181,9 +246,13 @@ void StageManager::LoadStage(int stage)
         stage1Waves[3] =
         {
             720,
-            SpawnPattern::Formation,
-            birdEnemies,
-            birdCount
+            SpawnPattern::Vertical,
+            nullptr,
+            0,
+            StageEnemyType::Bird,
+            -100.0f,
+            2.0f,
+            8
         };
 
         stage1Data =
@@ -230,9 +299,52 @@ void StageManager::Update()
             break;
         }
 
-        for (int i = 0; i < wave.enemyCount; i++)
+        if (wave.pattern == SpawnPattern::Single)
         {
-            spawnRequests.push_back(wave.enemies[i]);
+            // 単体出現
+            for (int i = 0; i < wave.enemyCount; i++)
+            {
+                spawnRequests.push_back(wave.enemies[i]);
+            }
+        }
+        else
+        {
+            // 艦隊出現
+            std::vector<StageSpawnData> formation;
+
+            if (wave.pattern == SpawnPattern::Single)
+            {
+                // 単体出現
+                for (int i = 0; i < wave.enemyCount; i++)
+                {
+                    spawnRequests.push_back(wave.enemies[i]);
+                }
+            }
+            else
+            {
+                std::vector<StageSpawnData> formation;
+
+                CreateFormation(
+                    wave.pattern,
+                    wave.formationType,
+                    wave.centerX,
+                    wave.centerY,
+                    wave.speed,
+                    wave.formationCount,
+                    formation
+                );
+
+                for (const auto& enemy : formation)
+                {
+                    spawnRequests.push_back(enemy);
+                }
+            }
+            
+
+            for (const auto& enemy: formation)
+            {
+                spawnRequests.push_back(enemy);
+            }
         }
 
         nextWaveIndex++;

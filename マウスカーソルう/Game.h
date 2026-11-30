@@ -66,3 +66,8 @@ void GameFinalize();
 bool IsGameOver();
 
 void SpawnEnemy(const StageSpawnData& data);
+
+float PointToSegmentDistance(
+    float px, float py,
+    float ax, float ay,
+    float bx, float by);

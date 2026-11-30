@@ -6,6 +6,7 @@ int Titlegraph;
 int SwordGraph;
 int BackGround;
 int TitleGraph;
+int MouseIcon;
 
 const int BIRD_MAX = 2;
 int Enemy_BIRD[BIRD_MAX];
@@ -19,6 +20,8 @@ bool ImageManager::Initialize()
     SwordGraph = LoadGraph("img/sord.png");
     BackGround = LoadGraph("img/BackGround.png");
     TitleGraph = LoadGraph("img/Title.png");
+    MouseIcon = LoadGraph("img/Mouseicon.png");
+
     // ’¹‰æ‘œ
     for (int i = 0; i < BIRD_MAX; i++)
     {
@@ -114,4 +117,9 @@ int ImageManager::GetEffectMax()
 int ImageManager::GetTitleGraph()
 {
     return TitleGraph;
+}
+
+int ImageManager::GetMouseIcon()
+{
+    return MouseIcon;
 }
