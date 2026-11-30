@@ -32,8 +32,10 @@ private:
     float specialY;
     int specialTimer;
 
+    // •KE
     const float SPECIAL_SPEED = 55.0f;
     const int SPECIAL_DURATION = 40;
+    const int SPECIAL_GAUGE_MAX = 5;
 
 public:
     // ‰Šú‰»
@@ -66,9 +68,10 @@ public:
 
 	float GetAttack() const;
 
-    // •KE
+    // •KE‹ZŠJn
     bool StartSpecialAttack(float mouseMoveX, float mouseMoveY);
 
+    // •KE‹Z’†‚©
     bool IsSpecialAttacking() const;
 
     // “G‚Æ‚Ì“–‚½‚è”»’è
@@ -76,4 +79,6 @@ public:
         float enemyY,
         float enemyRadius
     )const;
+
+    void DrawSpecialGauge();
 };

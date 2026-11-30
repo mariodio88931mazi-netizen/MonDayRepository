@@ -67,7 +67,17 @@ float effectY = 0.0f;
 
 bool effectHitThisAttack = false; // 1回の攻撃でエフェクトがヒットしたかどうかを追跡するフラグ
 
+// 必殺技ゲージ
+int killCount = 0;
+const int SPECIAL_KILL_MAX = 5;
+bool specialReady = false;
 
+// マウスの前フレーム座標
+int oldMouseX = 0;
+int oldMouseY = 0;
+
+// 右クリックの入力状態
+bool oldRightClick = false;
 // ---------------------------------
 // ゲーム内オブジェクト
 // ---------------------------------
@@ -81,53 +91,9 @@ namespace
 
     StageManager stageManager;
 }
-
-    // 2点間の線分と敵の距離
-    float PointToSegmentDistance(
-        float px, float py,
-        float ax, float ay,
-        float bx, float by)
-    {
-        float abX = bx - ax;
-        float abY = by - ay;
-
-        float apX = px - ax;
-        float apY = py - ay;
-
-        float lengthSquared =
-            abX * abX + abY * abY;
-
-        if (lengthSquared == 0.0f)
-        {
-            float dx = px - ax;
-            float dy = py - ay;
-
-            return sqrtf(dx * dx + dy * dy);
-        }
-
-        float t =
-            (apX * abX + apY * abY)
-            / lengthSquared;
-
-        // 線分の範囲に制限
-        if (t < 0.0f)
-        {
-            t = 0.0f;
-        }
-        else if (t > 1.0f)
-        {
-            t = 1.0f;
-        }
-
-        float closestX = ax + t * abX;
-        float closestY = ay + t * abY;
-
-        float dx = px - closestX;
-        float dy = py - closestY;
-
-        return sqrtf(dx * dx + dy * dy);
-    }
-
+    /// --------------------------
+    /// デバッグ用
+    /// --------------------------
     void DrawCollisionDebug()
     {
         // 剣の線分座標
@@ -204,6 +170,13 @@ namespace
             &imgW,
             &imgH
         );
+
+        // 必殺技の初期化
+        killCount = 0;
+        specialReady = false;
+
+        GetMousePoint(&oldMouseX, &oldMouseY);
+        oldRightClick = false;
 
         // 剣の初期化
         sword.Initialize(
@@ -435,7 +408,7 @@ void GameUpdate()
                     oldEndY + (endY - oldEndY) * t;
 
                 // 途中の剣と敵との距離を調べる
-                float distance = PointToSegmentDistance(
+                float distance = Sword::PointToSegmentDistance(
                     enemy->GetX(),
                     enemy->GetY(),
                     sampleStartX,
@@ -460,10 +433,20 @@ void GameUpdate()
                 int actualDamage =
                     enemy->TakeDamage(player.GetAttackPower());
 
-                // 敵を倒した瞬間だけ100点加算
                 if (actualDamage > 0 && !enemy->IsAlive())
                 {
                     score += 100;
+
+                    // 必殺技ゲージを増やす
+                    if (!specialReady)
+                    {
+                        killCount++;
+
+                        if (killCount >= SPECIAL_KILL_MAX)
+                        {
+                            specialReady = true;
+                        }
+                    }
                 }
 
                 // 実際にダメージを与えた場合だけ表示
@@ -650,6 +633,8 @@ void GameDraw()
         "score : %d", score
     );
 
+    // 必殺技ゲージ描画
+    Sword::DrawSpecialGauge();
     // DrawCollisionDebug();
 }
 

@@ -55,14 +55,6 @@ extern float effectX;
 extern float effectY;
 
 // エフェクトの表示時間
-
-void timer(bool stoptime, double maxTime);
-
-float PointToSegmentDistance(
-    float px, float py,
-    float ax, float ay,
-    float bx, float by);
-
 bool GameInitialize();
 
 void GameUpdate();

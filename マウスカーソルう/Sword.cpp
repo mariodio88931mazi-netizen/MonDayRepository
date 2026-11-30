@@ -388,3 +388,71 @@ bool Sword::CheckHit(
 
     return false;
 }
+
+void DrawSpecialGauge()
+{
+    int x = 1600;
+    int y = 30;
+
+    int gaugeWidth = 45;
+    int gaugeHeight = 18;
+    int gaugeGap = 8;
+
+    int white = GetColor(255, 255, 255);
+    int yellow = GetColor(255, 210, 40);
+    int gray = GetColor(70, 70, 70);
+
+    // ƒ^ƒCƒgƒ‹
+    DrawString(
+        x,
+        y - 22,
+        "SPECIAL ATTACK",
+        white
+    );
+
+    // ƒQ[ƒW‚ğ5ŒÂ•`‰æ
+    for (int i = 0; i < 5; i++)
+    {
+        int left = x + i * (gaugeWidth + gaugeGap);
+        int right = left + gaugeWidth;
+        int top = y;
+        int bottom = y + gaugeHeight;
+
+        // ”wŒi
+        DrawBox(
+            left, top,
+            right, bottom,
+            gray,
+            TRUE
+        );
+
+        // ‚½‚Ü‚Á‚½•”•ª
+        if (i < specialGauge)
+        {
+            DrawBox(
+                left, top,
+                right, bottom,
+                yellow,
+                TRUE
+            );
+        }
+
+        // ˜gü
+        DrawBox(
+            left, top,
+            right, bottom,
+            white,
+            FALSE
+        );
+    }
+
+    // Œ»İ‚ÌƒQ[ƒW”
+    DrawFormatString(
+        x,
+        y + 25,
+        white,
+        "%d / %d",
+        specialGauge,
+        SPECIAL_GAUGE_MAX
+    );
+}
