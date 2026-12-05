@@ -637,6 +637,9 @@ void GameDraw()
         enemy->Draw();
     }
     sword.Draw();
+
+    // 必殺技エフェクト
+    sword.DrawSpecialEffect();
     player.Draw();
 
     // エフェクトを表示

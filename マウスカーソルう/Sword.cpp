@@ -101,6 +101,13 @@ void Sword::Update()
 {
     if (specialActive)
     {
+        // 移動前の剣の線分を保存
+        GetSwordSegment(
+            oldStartX, oldStartY,
+            oldEndX, oldEndY
+        );
+
+        // 剣を高速移動
         x += specialX * SPECIAL_SPEED;
         y += specialY * SPECIAL_SPEED;
 
@@ -110,10 +117,27 @@ void Sword::Update()
         {
             specialActive = false;
             attack = false;
+
+            // マウスの現在位置に剣を戻す
+            int mouseX, mouseY;
+            GetMousePoint(&mouseX, &mouseY);
+
+            x = (float)mouseX;
+            y = (float)mouseY;
+
+            oldX = x;
+            oldY = y;
+
+            // 当たり判定の位置もリセット
+            GetSwordSegment(
+                oldStartX, oldStartY,
+                oldEndX, oldEndY
+            );
         }
 
         return;
     }
+
 
     // 前フレームの剣の線分を保存
     GetSwordSegment(
@@ -370,7 +394,7 @@ bool Sword::CheckHit(
 
 void Sword::DrawSpecialGauge() const
 {
-    int x = 1600;
+    int x = 1200;
     int y = 30;
 
     int gaugeWidth = 45;
@@ -452,4 +476,54 @@ void Sword::AddSpecial()
 void Sword::DeleteSPGraph()
 {
     DeleteGraph(mouseicon);
+}
+
+// 必殺技エフェクト
+void Sword::DrawSpecialEffect() const
+{
+    if (!specialActive)
+    {
+        return;
+    }
+
+    // 剣先の座標
+    float tipX = x - cosf(angle) * 540.0f * scale;
+    float tipY = y - sinf(angle) * 540.0f * scale;
+
+    // エフェクトの色
+    int blue = GetColor(0, 200, 255);
+    int white = GetColor(220, 255, 255);
+
+    // 発動してからの経過フレーム
+    int elapsed = SPECIAL_DURATION - SpTimer;
+
+    // エネルギーの光線
+    DrawLine(
+        (int)(tipX - specialX * 120),
+        (int)(tipY - specialY * 120),
+        (int)tipX,
+        (int)tipY,
+        blue,
+        8
+    );
+
+    // 輪が広がるアニメーション
+    int pulse = elapsed % 12;
+    int radius = 15 + pulse * 4;
+
+    DrawCircle(
+        (int)tipX,
+        (int)tipY,
+        radius,
+        blue,
+        FALSE
+    );
+
+    DrawCircle(
+        (int)tipX,
+        (int)tipY,
+        radius / 2,
+        white,
+        FALSE
+    );
 }

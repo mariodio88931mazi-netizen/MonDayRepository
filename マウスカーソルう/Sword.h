@@ -89,4 +89,7 @@ public:
     void AddSpecial();
 
     void DeleteSPGraph();
+
+    // 必殺エフェクト
+    void DrawSpecialEffect() const;
 };
