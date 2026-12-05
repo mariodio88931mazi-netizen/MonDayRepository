@@ -1,68 +1,105 @@
-#include<iostream>
-#include<memory>
-#include"Enemy.h"
-using namespace std;
+#include <iostream>
+#include <vector>
+#include <memory>
+#include "Enemy.h"
+#include "Config.h"
 
-int main(void)
+int main()
 {
-	std::shared_ptr<Enemy> enemy[3];
-	for (int i = 0; i < 3; i++)
-	{
-		enemy[i] = std::make_shared<Enemy>(i);
-	}
-	int target;
+    // “G‚ğ3‘Ì¶¬
+    std::vector<std::shared_ptr<Enemy>> enemies;
 
-	while(true)
-	{
-		for (int i = 0; i < 3; i++)
-		{
-			enemy[i]->Draw();
-			std::cout << "Š—LÒ‚Ì”" << enemy[i].use_count() << "\n";
-		}
-		
-		// UŒ‚‘ÎÛ‘I‘ğ
-		cout << "\nUŒ‚‚·‚é“G‚ğ‘I‘ğ‚µ‚Ä‚­‚¾‚³‚¢ (1`3): ";
-		cin >> target;
+    for (int i = ENEMY_MIN; i < ENEMY_MAX; i++)
+    {
+        enemies.push_back(
+            std::make_shared<Enemy>()
+        );
+    }
 
-		// ‘Sˆõ“|‚µ‚½‚©Šm”F
-		bool allDead = true;
+    // ƒQ[ƒ€ŠJn
+    std::cout << "===== ƒQ[ƒ€ŠJn ====="
+        << std::endl;
 
-		for (const auto& enemy : enemy)
-		{
-			if (enemy->IsAlive())
-			{
-				allDead = false;
-				break;
-			}
-		}
+    while (true)
+    {
+        int number;
 
-		if (allDead)
-		{
-			cout << "\n‘S‚Ä‚Ì“G‚ğ“|‚µ‚½I" << endl;
-			break;
-		}
+        // “Gˆê——
+        std::cout << "\n===== “G‚ÌHP ====="
+            << std::endl;
 
-		// “ü—Íƒ`ƒFƒbƒN
-		if (target < 1 || target > 3)
-		{
-			cout << "1`3‚Ì”š‚ğ“ü—Í‚µ‚Ä‚­‚¾‚³‚¢I" << endl;
-			continue;
-		}
+        for (int i = 0; i < enemies.size(); i++)
+        {
+            std::cout << "“GF" << i + 1 << std::endl;
 
-		// ‘I‘ğ‚µ‚½“G‚ğæ“¾
-		Enemy* enemy = enemy[target - 1].get();
+            if (enemies[i]->IsAlive())
+            {
+                std::cout << "HP "
+                    << enemies[i]->GetHp()
+                    << std::endl;
+            }
+            else
+            {
+                std::cout << "Œ‚”jÏ‚İ"
+                    << std::endl;
+            }
+        }
 
-		// €–Sƒ`ƒFƒbƒN
-		if (!enemy->IsAlive())
-		{
-			cout << "‚»‚Ì“G‚ÍŠù‚É“|‚³‚ê‚Ä‚¢‚Ü‚·I" << endl;
-			continue;
-		}
+        // ¶‘¶Šm”F
+        bool allDied = true;
 
-		// 30ƒ_ƒ[ƒW
-		enemy->TakeDamage(30);
-	}
-	
+        for (const auto& enemy : enemies)
+        {
+            if (enemy->IsAlive())
+            {
+                allDied = false;
+                break;
+            }
+        }
 
-	return 0;
+        if (allDied)
+        {
+            break;
+        }
+
+        // UŒ‚‘ÎÛ‚ğ“ü—Í
+        std::cout << "\nUŒ‚‚·‚é“G‚ğ‘I‘ğ‚µ‚Ä‚­‚¾‚³‚¢i1`3jF";
+        std::cin >> number;
+
+        // “ü—Í”Ô†‚ÌŠm”F
+        if (number < INPUT_MIN || number > INPUT_MAX)
+        {
+            std::cout << "ƒGƒ‰[F1`3‚ğ“ü—Í‚µ‚Ä‚­‚¾‚³‚¢B"
+                << std::endl;
+            continue;
+        }
+
+        // Œ‚”jÏ‚İ‚©Šm”F
+        if (!enemies[number - 1]->IsAlive())
+        {
+            std::cout << "‚»‚Ì“G‚ÍŠù‚ÉŒ‚”j‚³‚ê‚Ä‚¢‚Ü‚·I"
+                << std::endl;
+            continue;
+        }
+
+        // 30ƒ_ƒ[ƒW‚ğ—^‚¦‚é
+        enemies[number - 1]->Damage(DAMAGE);
+
+        // UŒ‚Œã‚ÌHP•\¦
+        std::cout << "\n===== UŒ‚Œã‚ÌHP ====="
+            << std::endl;
+
+        for (int i = 0; i < enemies.size(); i++)
+        {
+            std::cout << "“GF" << i + 1
+                << enemies[i]->GetHp()
+                << std::endl;
+        }
+    }
+
+    // ƒQ[ƒ€I—¹
+    std::cout << "\n===== GAME CLEAR! ====="
+        << std::endl;
+
+    return 0;
 }

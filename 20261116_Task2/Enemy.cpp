@@ -2,18 +2,16 @@
 #include <iostream>
 
 // コンストラクタ
-Enemy::Enemy(const std::string& name) : name(name), hp(100)
+Enemy::Enemy()
 {
-    id = ;
-    hp = 3;
-	std::cout << name << "が出現した\n";
+    hp = 100;
 }
 
-void Enemy::TakeDamage(int damage)
+// ダメージ処理
+void Enemy::Damage(int damage)
 {
     if (!IsAlive())
     {
-        cout << "この敵は既に倒されています！" << endl;
         return;
     }
 
@@ -24,25 +22,18 @@ void Enemy::TakeDamage(int damage)
         hp = 0;
     }
 
-    cout << "敵" << id << "に"
-        << damage << "ダメージ！" << endl;
+    std::cout << damage << "ダメージを与えた！"
+        << std::endl;
 }
 
-// デストラクタ
-Enemy::~Enemy()
+// HP取得
+int Enemy::GetHp() const
 {
-	std::cout << "名前" << "は破棄されました。\n";
-}
-
-// 表示
-void Enemy::Draw() const
-{
-	std::cout << "名前" << name << "\n";
-	std::cout << "HP" << hp << "\n";
+    return hp;
 }
 
 // 生存確認
 bool Enemy::IsAlive() const
 {
-	return hp > 0;
+    return hp > 0;
 }

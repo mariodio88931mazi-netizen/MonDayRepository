@@ -1,13 +1,20 @@
 #pragma once
+
 class Enemy
 {
 private:
-	int hp;
+    int hp;
 
 public:
-	Enemy();
+    // コンストラクタ
+    Enemy();
 
-	~Enemy()()const;
+    // ダメージ処理
+    void Damage(int damage);
 
-	void TakeDamage(int damage) const;
+    // HP取得
+    int GetHp() const;
+
+    // 生存確認
+    bool IsAlive() const;
 };
