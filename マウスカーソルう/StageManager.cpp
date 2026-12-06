@@ -294,59 +294,47 @@ void StageManager::Update()
         const StageWaveData& wave =
             currentData->waves[nextWaveIndex];
 
+        // 出現時間になっていなければ終了
         if (wave.startTime > stageFrame)
         {
             break;
         }
 
+        // --------------------------------
+        // 単体出現
+        // --------------------------------
         if (wave.pattern == SpawnPattern::Single)
         {
-            // 単体出現
             for (int i = 0; i < wave.enemyCount; i++)
             {
                 spawnRequests.push_back(wave.enemies[i]);
             }
         }
+        // --------------------------------
+        // 編隊出現
+        // --------------------------------
         else
         {
-            // 艦隊出現
             std::vector<StageSpawnData> formation;
 
-            if (wave.pattern == SpawnPattern::Single)
-            {
-                // 単体出現
-                for (int i = 0; i < wave.enemyCount; i++)
-                {
-                    spawnRequests.push_back(wave.enemies[i]);
-                }
-            }
-            else
-            {
-                std::vector<StageSpawnData> formation;
+            CreateFormation(
+                wave.pattern,
+                wave.formationType,
+                wave.centerX,
+                wave.centerY,
+                wave.speed,
+                wave.formationCount,
+                formation
+            );
 
-                CreateFormation(
-                    wave.pattern,
-                    wave.formationType,
-                    wave.centerX,
-                    wave.centerY,
-                    wave.speed,
-                    wave.formationCount,
-                    formation
-                );
-
-                for (const auto& enemy : formation)
-                {
-                    spawnRequests.push_back(enemy);
-                }
-            }
-            
-
-            for (const auto& enemy: formation)
+            // 生成した敵を出現要求に追加
+            for (const auto& enemy : formation)
             {
                 spawnRequests.push_back(enemy);
             }
         }
 
+        // 次のウェーブへ
         nextWaveIndex++;
     }
 
