@@ -1,9 +1,14 @@
-#include <cmath>
+
 #include "StageManager.h"
+#include <cmath>
 
 namespace
 {
+    const int MAX_STAGE = 3;
+
+    // --------------------------------
     // 編隊を生成する
+    // --------------------------------
     void CreateFormation(
         SpawnPattern pattern,
         StageEnemyType type,
@@ -41,7 +46,9 @@ namespace
 
             case SpawnPattern::Circle:
             {
-                float angle = 2.0f * 3.14159265f * i / count;
+                float angle =
+                    2.0f * 3.14159265f * i / count;
+
                 x += cosf(angle) * radius;
                 y += sinf(angle) * radius;
                 break;
@@ -59,39 +66,94 @@ namespace
             result.push_back({ type, x, y, speed });
         }
     }
-}
-
-namespace
-{
-    const int MAX_STAGE = 3;
 
     // --------------------------------
-    // 単体出現用データ
+    // ステージ1の出現データ
     // --------------------------------
-    const StageSpawnData SINGLE_BIRD[] =
+
+    const StageSpawnData STAGE1_SINGLE[] =
     {
         { StageEnemyType::Bird, -100, 350, 2.0f }
     };
 
-    // --------------------------------
-    // 横編隊用データ
-    // --------------------------------
-    const StageSpawnData BIRD_H[] =
+    // ウェーブ1：単体
+    const FleetData STAGE1_WAVE1_FLEETS[] =
     {
-        { StageEnemyType::Bird, -100, 200, 2.0f },
-        { StageEnemyType::Bird, -100, 250, 2.0f },
-        { StageEnemyType::Bird, -100, 300, 2.0f },
-        { StageEnemyType::Bird, -100, 350, 2.0f },
-        { StageEnemyType::Bird, -100, 400, 2.0f },
-        { StageEnemyType::Bird, -100, 450, 2.0f },
-        { StageEnemyType::Bird, -100, 500, 2.0f },
-        { StageEnemyType::Bird, -100, 550, 2.0f }
+        {
+            SpawnPattern::Single,
+            STAGE1_SINGLE, 1,
+            StageEnemyType::Bird,
+            0, 0, 0, 0
+        },
+
+        // ウェーブ1：縦3体
+        {
+            SpawnPattern::Vertical,
+            nullptr, 0,
+            StageEnemyType::Bird,
+            -100, 350, 2.0f, 3
+        },
+
+        // ウェーブ1：縦5体
+        {
+            SpawnPattern::Vertical,
+            nullptr, 0,
+            StageEnemyType::Bird,
+            -100, 350, 2.0f, 5
+        }
+    };
+
+    // ウェーブ2：横5体
+    const FleetData STAGE1_WAVE2_FLEETS[] =
+    {
+        {
+            SpawnPattern::Horizontal,
+            nullptr, 0,
+            StageEnemyType::Bird,
+            -100, 350, 2.0f, 5
+        }
+    };
+
+    // ウェーブ3：スケルトン単体
+    const StageSpawnData STAGE1_SKELETON[] =
+    {
+        { StageEnemyType::Skeleton, -100, 350, 1.5f }
+    };
+
+    const FleetData STAGE1_WAVE3_FLEETS[] =
+    {
+        {
+            SpawnPattern::Single,
+            STAGE1_SKELETON, 1,
+            StageEnemyType::Skeleton,
+            0, 0, 0, 0
+        }
+    };
+
+    // ウェーブ4：V字6体
+    const FleetData STAGE1_WAVE4_FLEETS[] =
+    {
+        {
+            SpawnPattern::V,
+            nullptr, 0,
+            StageEnemyType::Bird,
+            -100, 350, 2.0f, 6
+        }
+    };
+
+    const StageWaveData STAGE1_WAVES[] =
+    {
+        { STAGE1_WAVE1_FLEETS, 3 },
+        { STAGE1_WAVE2_FLEETS, 1 },
+        { STAGE1_WAVE3_FLEETS, 1 },
+        { STAGE1_WAVE4_FLEETS, 1 }
     };
 
     // --------------------------------
     // ステージ2の出現データ
     // --------------------------------
-    const StageSpawnData STAGE2_SINGLE[] =
+
+    const StageSpawnData STAGE2_ENEMIES[] =
     {
         { StageEnemyType::Bird, -100, 150, 2.5f },
         { StageEnemyType::Bird, -100, 350, 2.5f },
@@ -99,18 +161,59 @@ namespace
         { StageEnemyType::Skeleton, -100, 500, 1.5f }
     };
 
+    const FleetData STAGE2_FLEET0[] =
+    {
+        {
+            SpawnPattern::Single,
+            &STAGE2_ENEMIES[0], 1,
+            StageEnemyType::Bird,
+            0, 0, 0, 0
+        }
+    };
+
+    const FleetData STAGE2_FLEET1[] =
+    {
+        {
+            SpawnPattern::Single,
+            &STAGE2_ENEMIES[1], 1,
+            StageEnemyType::Bird,
+            0, 0, 0, 0
+        }
+    };
+
+    const FleetData STAGE2_FLEET2[] =
+    {
+        {
+            SpawnPattern::Single,
+            &STAGE2_ENEMIES[2], 1,
+            StageEnemyType::Skeleton,
+            0, 0, 0, 0
+        }
+    };
+
+    const FleetData STAGE2_FLEET3[] =
+    {
+        {
+            SpawnPattern::Single,
+            &STAGE2_ENEMIES[3], 1,
+            StageEnemyType::Skeleton,
+            0, 0, 0, 0
+        }
+    };
+
     const StageWaveData STAGE2_WAVES[] =
     {
-        { 0,   SpawnPattern::Single, &STAGE2_SINGLE[0], 1 },
-        { 120, SpawnPattern::Single, &STAGE2_SINGLE[1], 1 },
-        { 240, SpawnPattern::Single, &STAGE2_SINGLE[2], 1 },
-        { 360, SpawnPattern::Single, &STAGE2_SINGLE[3], 1 }
+        { STAGE2_FLEET0, 1 },
+        { STAGE2_FLEET1, 1 },
+        { STAGE2_FLEET2, 1 },
+        { STAGE2_FLEET3, 1 }
     };
 
     // --------------------------------
     // ステージ3の出現データ
     // --------------------------------
-    const StageSpawnData STAGE3_SINGLE[] =
+
+    const StageSpawnData STAGE3_ENEMIES[] =
     {
         { StageEnemyType::Bird, -100, 200, 3.0f },
         { StageEnemyType::Bird, -100, 400, 3.0f },
@@ -118,54 +221,79 @@ namespace
         { StageEnemyType::Skeleton, -100, 500, 2.0f }
     };
 
+    const FleetData STAGE3_FLEET0[] =
+    {
+        {
+            SpawnPattern::Single,
+            &STAGE3_ENEMIES[0], 1,
+            StageEnemyType::Bird,
+            0, 0, 0, 0
+        }
+    };
+
+    const FleetData STAGE3_FLEET1[] =
+    {
+        {
+            SpawnPattern::Single,
+            &STAGE3_ENEMIES[1], 1,
+            StageEnemyType::Bird,
+            0, 0, 0, 0
+        }
+    };
+
+    const FleetData STAGE3_FLEET2[] =
+    {
+        {
+            SpawnPattern::Single,
+            &STAGE3_ENEMIES[2], 1,
+            StageEnemyType::Skeleton,
+            0, 0, 0, 0
+        }
+    };
+
+    const FleetData STAGE3_FLEET3[] =
+    {
+        {
+            SpawnPattern::Single,
+            &STAGE3_ENEMIES[3], 1,
+            StageEnemyType::Skeleton,
+            0, 0, 0, 0
+        }
+    };
+
     const StageWaveData STAGE3_WAVES[] =
     {
-        { 0,   SpawnPattern::Single, &STAGE3_SINGLE[0], 1 },
-        { 90,  SpawnPattern::Single, &STAGE3_SINGLE[1], 1 },
-        { 180, SpawnPattern::Single, &STAGE3_SINGLE[2], 1 },
-        { 300, SpawnPattern::Single, &STAGE3_SINGLE[3], 1 }
+        { STAGE3_FLEET0, 1 },
+        { STAGE3_FLEET1, 1 },
+        { STAGE3_FLEET2, 1 },
+        { STAGE3_FLEET3, 1 }
     };
 
     // --------------------------------
     // ステージ2・3の登録
     // --------------------------------
+
     const StageData STAGES[MAX_STAGE - 1] =
     {
         {
             STAGE2_WAVES,
             sizeof(STAGE2_WAVES) / sizeof(STAGE2_WAVES[0]),
-            720,
             BossType::Daitouryo
         },
         {
             STAGE3_WAVES,
             sizeof(STAGE3_WAVES) / sizeof(STAGE3_WAVES[0]),
-            600,
             BossType::Dragon
         }
     };
-}
 
-// --------------------------------
-// 鳥の縦編隊
-// --------------------------------
-const StageSpawnData* StageManager::Bird_V(int& count)
-{
-    static const StageSpawnData enemies[] =
+    // ステージ1の登録
+    const StageData STAGE1_DATA =
     {
-        { StageEnemyType::Bird, -85, 200, 2.0f },
-        { StageEnemyType::Bird, -90, 550, 2.0f },
-        { StageEnemyType::Bird, -95, 500, 2.0f },
-        { StageEnemyType::Bird, -100, 250, 2.0f },
-        { StageEnemyType::Bird, -100, 300, 2.0f },
-        { StageEnemyType::Bird, -95, 450, 2.0f },
-        { StageEnemyType::Bird, -90, 350, 2.0f },
-        { StageEnemyType::Bird, -85, 400, 2.0f }
+        STAGE1_WAVES,
+        sizeof(STAGE1_WAVES) / sizeof(STAGE1_WAVES[0]),
+        BossType::Samurai
     };
-
-    count = sizeof(enemies) / sizeof(enemies[0]);
-
-    return enemies;
 }
 
 // --------------------------------
@@ -174,9 +302,11 @@ const StageSpawnData* StageManager::Bird_V(int& count)
 void StageManager::Initialize()
 {
     currentStage = 1;
-    stageFrame = 0;
-    nextWaveIndex = 0;
 
+    currentWaveIndex = 0;
+    currentFleetIndex = 0;
+
+    waitingForFleetClear = false;
     waitingForBossDefeat = false;
     bossSpawnRequested = false;
     allStagesCleared = false;
@@ -184,6 +314,9 @@ void StageManager::Initialize()
     spawnRequests.clear();
 
     LoadStage(currentStage);
+
+    // 最初の艦隊を出現させる
+    SpawnCurrentFleet();
 }
 
 // --------------------------------
@@ -191,9 +324,10 @@ void StageManager::Initialize()
 // --------------------------------
 void StageManager::LoadStage(int stage)
 {
-    stageFrame = 0;
-    nextWaveIndex = 0;
+    currentWaveIndex = 0;
+    currentFleetIndex = 0;
 
+    waitingForFleetClear = false;
     waitingForBossDefeat = false;
     bossSpawnRequested = false;
 
@@ -208,62 +342,7 @@ void StageManager::LoadStage(int stage)
 
     if (stage == 1)
     {
-        static StageWaveData stage1Waves[4];
-        static StageData stage1Data;
-
-        int birdCount = 0;
-        const StageSpawnData* birdEnemies = Bird_V(birdCount);
-
-        stage1Waves[0] =
-        {
-            0,
-            SpawnPattern::Single,
-            SINGLE_BIRD,
-            1
-        };
-
-        stage1Waves[1] =
-        {
-            180,
-            SpawnPattern::Vertical,
-            nullptr,
-            0,
-            StageEnemyType::Bird,
-            -100.0f,
-            375.0f,
-            2.0f,
-            8
-        };
-
-        stage1Waves[2] =
-        {
-            480,
-            SpawnPattern::Single,
-            SINGLE_BIRD,
-            1
-        };
-
-        stage1Waves[3] =
-        {
-            720,
-            SpawnPattern::Vertical,
-            nullptr,
-            0,
-            StageEnemyType::Bird,
-            -100.0f,
-            2.0f,
-            8
-        };
-
-        stage1Data =
-        {
-            stage1Waves,
-            4,
-            900,
-            BossType::Samurai
-        };
-
-        currentData = &stage1Data;
+        currentData = &STAGE1_DATA;
     }
     else
     {
@@ -272,92 +351,130 @@ void StageManager::LoadStage(int stage)
 }
 
 // --------------------------------
-// 更新
+// 現在の艦隊を出現させる
 // --------------------------------
-void StageManager::Update()
+void StageManager::SpawnCurrentFleet()
 {
     spawnRequests.clear();
-
-    if (allStagesCleared || waitingForBossDefeat)
-    {
-        return;
-    }
 
     if (currentData == nullptr)
     {
         return;
     }
 
-    // 時間になった編隊・単体を出現させる
-    while (nextWaveIndex < currentData->waveCount)
+    if (currentWaveIndex >= currentData->waveCount)
     {
-        const StageWaveData& wave =
-            currentData->waves[nextWaveIndex];
-
-        if (wave.startTime > stageFrame)
-        {
-            break;
-        }
-
-        if (wave.pattern == SpawnPattern::Single)
-        {
-            // 単体出現
-            for (int i = 0; i < wave.enemyCount; i++)
-            {
-                spawnRequests.push_back(wave.enemies[i]);
-            }
-        }
-        else
-        {
-            // 艦隊出現
-            std::vector<StageSpawnData> formation;
-
-            if (wave.pattern == SpawnPattern::Single)
-            {
-                // 単体出現
-                for (int i = 0; i < wave.enemyCount; i++)
-                {
-                    spawnRequests.push_back(wave.enemies[i]);
-                }
-            }
-            else
-            {
-                std::vector<StageSpawnData> formation;
-
-                CreateFormation(
-                    wave.pattern,
-                    wave.formationType,
-                    wave.centerX,
-                    wave.centerY,
-                    wave.speed,
-                    wave.formationCount,
-                    formation
-                );
-
-                for (const auto& enemy : formation)
-                {
-                    spawnRequests.push_back(enemy);
-                }
-            }
-            
-
-            for (const auto& enemy: formation)
-            {
-                spawnRequests.push_back(enemy);
-            }
-        }
-
-        nextWaveIndex++;
+        return;
     }
 
-    // ボス出現時間
-    if (stageFrame >= currentData->bossSpawnTime)
+    const StageWaveData& wave =
+        currentData->waves[currentWaveIndex];
+
+    if (currentFleetIndex >= wave.fleetCount)
     {
-        bossSpawnRequested = true;
-        waitingForBossDefeat = true;
+        return;
     }
 
-    stageFrame++;
+    const FleetData& fleet =
+        wave.fleets[currentFleetIndex];
+
+    if (fleet.pattern == SpawnPattern::Single)
+    {
+        // 単体・個別配置
+        for (int i = 0; i < fleet.enemyCount; i++)
+        {
+            spawnRequests.push_back(fleet.enemies[i]);
+        }
+    }
+    else
+    {
+        // 編隊生成
+        std::vector<StageSpawnData> formation;
+
+        CreateFormation(
+            fleet.pattern,
+            fleet.formationType,
+            fleet.centerX,
+            fleet.centerY,
+            fleet.speed,
+            fleet.formationCount,
+            formation
+        );
+
+        for (const auto& enemy : formation)
+        {
+            spawnRequests.push_back(enemy);
+        }
+    }
+
+    waitingForFleetClear = true;
+}
+
+// --------------------------------
+// 艦隊全滅通知
+// --------------------------------
+void StageManager::NotifyFleetDefeated()
+{
+    // 艦隊出現中でなければ何もしない
+    if (!waitingForFleetClear)
+    {
+        return;
+    }
+
+    waitingForFleetClear = false;
+
+    const StageWaveData& wave =
+        currentData->waves[currentWaveIndex];
+
+    // 次の艦隊へ
+    currentFleetIndex++;
+
+    if (currentFleetIndex < wave.fleetCount)
+    {
+        SpawnCurrentFleet();
+        return;
+    }
+
+    // このウェーブの艦隊がすべて終了
+    currentWaveIndex++;
+    currentFleetIndex = 0;
+
+    // 次のウェーブがある
+    if (currentWaveIndex < currentData->waveCount)
+    {
+        SpawnCurrentFleet();
+        return;
+    }
+
+    // 全ウェーブ終了。ボス出現
+    bossSpawnRequested = true;
+    waitingForBossDefeat = true;
+}
+
+// --------------------------------
+// 更新
+// --------------------------------
+void StageManager::Update()
+{
+    // 時間制御は使用しない。
+    // 艦隊の進行は NotifyFleetDefeated() で行う。
+}
+
+// --------------------------------
+// 出現要求取得
+// --------------------------------
+const std::vector<StageSpawnData>&
+StageManager::GetSpawnRequests() const
+{
+    return spawnRequests;
+}
+
+// --------------------------------
+// 出現要求クリア
+// --------------------------------
+void StageManager::ClearSpawnRequests()
+{
+    spawnRequests.clear();
 }
 
 // --------------------------------
@@ -392,16 +509,11 @@ void StageManager::NotifyBossDefeated()
     }
 
     currentStage++;
-    LoadStage(currentStage);
-}
 
-// --------------------------------
-// 出現要求取得
-// --------------------------------
-const std::vector<StageSpawnData>&
-StageManager::GetSpawnRequests() const
-{
-    return spawnRequests;
+    LoadStage(currentStage);
+
+    // 次のステージの最初の艦隊を出現
+    SpawnCurrentFleet();
 }
 
 // --------------------------------
@@ -409,6 +521,11 @@ StageManager::GetSpawnRequests() const
 // --------------------------------
 BossType StageManager::GetCurrentBossType() const
 {
+    if (currentData == nullptr)
+    {
+        return BossType::Samurai;
+    }
+
     return currentData->boss;
 }
 

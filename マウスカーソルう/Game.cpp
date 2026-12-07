@@ -341,6 +341,9 @@ void GameUpdate()
         SpawnEnemy(data);
     }
 
+    // 出現重複させない
+    stageManager.ClearSpawnRequests();
+
     // ---------------------------------
     // エフェクトアニメーション更新
     // ---------------------------------
@@ -573,6 +576,12 @@ void GameUpdate()
             ),
             enemies.end()
         );
+
+        // 現在の艦隊が全滅したら次の艦隊へ
+        if (enemies.empty())
+        {
+            stageManager.NotifyFleetDefeated();
+        }
 
         if (!player.IsAlive())
         {
