@@ -1,32 +1,41 @@
-# Prerequisites
-*.d
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# ビルド生成ファイル
+Debug/
+Release/
+x64/
+x86/
+[Bb]in/
+[Oo]bj/
 *.obj
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
+*.pdb
+*.ilk
+*.tlog
+*.log
 *.exe
-*.out
-*.app
+*.dll
+*.cache
+
+# NuGet
+packages/
+
+# Visual Studio
+.vs/
+
+# ビルド生成ファイル
+Debug/
+Release/
+x64/
+x86/
+
+# NuGet
+packages/
+
+# ログファイル
+Log.txt
