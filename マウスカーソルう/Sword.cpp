@@ -301,6 +301,8 @@ bool Sword::StartSpecialAttack()
 
     if (SpGauge < SPECIAL_GAUGE_MAX) return false;
 
+    DrawSpecialEffect();
+
     // Œ•æ‚Ö”ò‚Î‚·
     specialX = -cosf(angle);
     specialY = -sinf(angle);
@@ -499,8 +501,8 @@ void Sword::DrawSpecialEffect() const
 
     // ƒGƒlƒ‹ƒM[‚ÌŒõü
     DrawLine(
-        (int)(tipX - specialX * 120),
-        (int)(tipY - specialY * 120),
+        (int)(tipX - specialX * 350),
+        (int)(tipY - specialY * 350),
         (int)tipX,
         (int)tipY,
         blue,
