@@ -77,12 +77,20 @@ class StageManager
 private:
     int currentStage;
 
-    // 現在進行中のウェーブ・艦隊
+    // 現在のウェーブ
     int currentWaveIndex;
+
+    // 次に出現させる艦隊の番号
     int currentFleetIndex;
 
-    // 現在の艦隊が全滅するのを待っているか
-    bool waitingForFleetClear;
+    // 全艦隊が出現済みか
+    bool allFleetsSpawned;
+
+    // 次の艦隊が出るまでのタイマー
+    int fleetSpawnTimer;
+
+    // 艦隊の出現間隔（60FPSなら180 = 3秒）
+    const int fleetSpawnInterval = 180;
 
     bool waitingForBossDefeat;
     bool bossSpawnRequested;
@@ -94,7 +102,10 @@ private:
 
     void LoadStage(int stage);
 
-    // 現在の艦隊を出現させる
+    // 指定した艦隊を出現させる
+    void SpawnFleet(const FleetData& fleet);
+
+    // ウェーブの最初の艦隊を出現させる
     void SpawnCurrentFleet();
 
 public:

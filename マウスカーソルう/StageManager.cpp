@@ -141,12 +141,23 @@ namespace
         }
     };
 
+    const FleetData STAGE1_WAVE5_FLEETS[] =
+    {
+        {
+            SpawnPattern::Circle,
+            nullptr, 0,
+            StageEnemyType::Bird,
+            -100, 350, 2.0f, 8,
+        }
+    };
+
     const StageWaveData STAGE1_WAVES[] =
     {
         { STAGE1_WAVE1_FLEETS, 3 },
         { STAGE1_WAVE2_FLEETS, 1 },
         { STAGE1_WAVE3_FLEETS, 1 },
-        { STAGE1_WAVE4_FLEETS, 1 }
+        { STAGE1_WAVE4_FLEETS, 1 },
+        { STAGE1_WAVE5_FLEETS, 1 },
     };
 
     // --------------------------------
@@ -306,7 +317,9 @@ void StageManager::Initialize()
     currentWaveIndex = 0;
     currentFleetIndex = 0;
 
-    waitingForFleetClear = false;
+    allFleetsSpawned = false;
+    fleetSpawnTimer = 0;
+
     waitingForBossDefeat = false;
     bossSpawnRequested = false;
     allStagesCleared = false;
@@ -315,7 +328,6 @@ void StageManager::Initialize()
 
     LoadStage(currentStage);
 
-    // 最初の艦隊を出現させる
     SpawnCurrentFleet();
 }
 
@@ -327,7 +339,9 @@ void StageManager::LoadStage(int stage)
     currentWaveIndex = 0;
     currentFleetIndex = 0;
 
-    waitingForFleetClear = false;
+    allFleetsSpawned = false;
+    fleetSpawnTimer = 0;
+
     waitingForBossDefeat = false;
     bossSpawnRequested = false;
 
@@ -353,34 +367,11 @@ void StageManager::LoadStage(int stage)
 // --------------------------------
 // 現在の艦隊を出現させる
 // --------------------------------
-void StageManager::SpawnCurrentFleet()
+// 指定した艦隊を出現させる
+void StageManager::SpawnFleet(const FleetData& fleet)
 {
-    spawnRequests.clear();
-
-    if (currentData == nullptr)
-    {
-        return;
-    }
-
-    if (currentWaveIndex >= currentData->waveCount)
-    {
-        return;
-    }
-
-    const StageWaveData& wave =
-        currentData->waves[currentWaveIndex];
-
-    if (currentFleetIndex >= wave.fleetCount)
-    {
-        return;
-    }
-
-    const FleetData& fleet =
-        wave.fleets[currentFleetIndex];
-
     if (fleet.pattern == SpawnPattern::Single)
     {
-        // 単体・個別配置
         for (int i = 0; i < fleet.enemyCount; i++)
         {
             spawnRequests.push_back(fleet.enemies[i]);
@@ -388,7 +379,6 @@ void StageManager::SpawnCurrentFleet()
     }
     else
     {
-        // 編隊生成
         std::vector<StageSpawnData> formation;
 
         CreateFormation(
@@ -406,58 +396,100 @@ void StageManager::SpawnCurrentFleet()
             spawnRequests.push_back(enemy);
         }
     }
-
-    waitingForFleetClear = true;
 }
 
-// --------------------------------
-// 艦隊全滅通知
-// --------------------------------
-void StageManager::NotifyFleetDefeated()
+// ウェーブの最初の艦隊を出現させる
+void StageManager::SpawnCurrentFleet()
 {
-    // 艦隊出現中でなければ何もしない
-    if (!waitingForFleetClear)
-    {
-        return;
-    }
+    if (currentData == nullptr) return;
 
-    waitingForFleetClear = false;
+    if (currentWaveIndex >= currentData->waveCount) return;
 
     const StageWaveData& wave =
         currentData->waves[currentWaveIndex];
 
-    // 次の艦隊へ
+    if (wave.fleetCount <= 0)
+    {
+        allFleetsSpawned = true;
+        return;
+    }
+
+    currentFleetIndex = 0;
+    fleetSpawnTimer = 0;
+    allFleetsSpawned = false;
+
+    // まず１艦隊目を出す
+    SpawnFleet(wave.fleets[currentFleetIndex]);
+
     currentFleetIndex++;
 
-    if (currentFleetIndex < wave.fleetCount)
+    // １艦隊しかなければ出現完了
+    if (currentFleetIndex >= wave.fleetCount)
     {
-        SpawnCurrentFleet();
-        return;
+        allFleetsSpawned = true;
     }
-
-    // このウェーブの艦隊がすべて終了
-    currentWaveIndex++;
-    currentFleetIndex = 0;
-
-    // 次のウェーブがある
-    if (currentWaveIndex < currentData->waveCount)
-    {
-        SpawnCurrentFleet();
-        return;
-    }
-
-    // 全ウェーブ終了。ボス出現
-    bossSpawnRequested = true;
-    waitingForBossDefeat = true;
 }
+
+// --------------------------------
+// ウェーブ全滅通知
+// --------------------------------
+
+    void StageManager::NotifyFleetDefeated()
+    {
+        // まだ全艦隊が出現していないなら進まない
+        if (!allFleetsSpawned)
+        {
+            return;
+        }
+
+        // 次のウェーブへ
+        currentWaveIndex++;
+
+        currentFleetIndex = 0;
+
+        // 次のウェーブがある
+        if (currentWaveIndex < currentData->waveCount)
+        {
+            SpawnCurrentFleet();
+            return;
+        }
+
+        // 全ウェーブ終了。ボス出現
+        bossSpawnRequested = true;
+        waitingForBossDefeat = true;
+    }
 
 // --------------------------------
 // 更新
 // --------------------------------
 void StageManager::Update()
 {
-    // 時間制御は使用しない。
-    // 艦隊の進行は NotifyFleetDefeated() で行う。
+    if (currentData == nullptr) return;
+
+    if (waitingForBossDefeat) return;
+
+    if (allFleetsSpawned) return;
+
+    fleetSpawnTimer++;
+
+    if (fleetSpawnTimer >= fleetSpawnInterval)
+    {
+        fleetSpawnTimer = 0;
+
+        const StageWaveData& wave =
+            currentData->waves[currentWaveIndex];
+
+        // 次の艦隊を出現させる
+        SpawnFleet(wave.fleets[currentFleetIndex]);
+
+        currentFleetIndex++;
+
+        // 全艦隊の出現が完了したか
+        if (currentFleetIndex >= wave.fleetCount)
+        {
+            allFleetsSpawned = true;
+        }
+    }
 }
 
 // --------------------------------
@@ -489,31 +521,6 @@ bool StageManager::ConsumeBossSpawnRequest()
 
     bossSpawnRequested = false;
     return true;
-}
-
-// --------------------------------
-// ボス撃破通知
-// --------------------------------
-void StageManager::NotifyBossDefeated()
-{
-    if (!waitingForBossDefeat)
-    {
-        return;
-    }
-
-    if (currentStage >= MAX_STAGE)
-    {
-        waitingForBossDefeat = false;
-        allStagesCleared = true;
-        return;
-    }
-
-    currentStage++;
-
-    LoadStage(currentStage);
-
-    // 次のステージの最初の艦隊を出現
-    SpawnCurrentFleet();
 }
 
 // --------------------------------
