@@ -303,7 +303,7 @@ namespace
     {
         STAGE1_WAVES,
         sizeof(STAGE1_WAVES) / sizeof(STAGE1_WAVES[0]),
-        BossType::Samurai
+        BossType::Hawk
     };
 }
 
@@ -530,7 +530,7 @@ BossType StageManager::GetCurrentBossType() const
 {
     if (currentData == nullptr)
     {
-        return BossType::Samurai;
+        return BossType::Hawk;
     }
 
     return currentData->boss;
@@ -558,4 +558,32 @@ bool StageManager::IsWaitingForBossDefeat() const
 bool StageManager::IsAllStagesCleared() const
 {
     return allStagesCleared;
+}
+
+// --------------------------------
+// ボス撃破通知
+// --------------------------------
+void StageManager::NotifyBossDefeated()
+{
+    // ボス撃破待ちでなければ何もしない
+    if (!waitingForBossDefeat)
+    {
+        return;
+    }
+
+    // 最終ステージならゲームクリア
+    if (currentStage >= MAX_STAGE)
+    {
+        waitingForBossDefeat = false;
+        allStagesCleared = true;
+        return;
+    }
+
+    // 次のステージへ
+    currentStage++;
+
+    LoadStage(currentStage);
+
+    // 次のステージの最初のウェーブを開始
+    SpawnCurrentFleet();
 }

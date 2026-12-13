@@ -12,7 +12,7 @@ enum class StageEnemyType
 // ƒ{ƒX‚ÌŽí—Þ
 enum class BossType
 {
-    Samurai,
+    Hawk,
     Daija,
     Daitouryo,
     Dragon

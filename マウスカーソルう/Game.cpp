@@ -10,6 +10,7 @@
 #include "Enemy.h"
 #include "Sword.h"
 #include "Bird.h"
+#include "Boss.h"
 #include "skeleton.h"
 #include "Player.h"
 #include "Scene.h"
@@ -86,6 +87,7 @@ namespace
 
     StageManager stageManager;
 }
+
     /// --------------------------
     /// デバッグ用
     /// --------------------------
@@ -335,6 +337,26 @@ void GameUpdate()
     // ステージ更新
     stageManager.Update();
 
+    // ボス出現要求を確認
+    if (stageManager.ConsumeBossSpawnRequest())
+    {
+        if (stageManager.GetCurrentBossType() == BossType::Hawk)
+        {
+            auto newBoss = std::make_unique<Boss>();
+
+            newBoss->Initialize(
+                ImageManager::GetHawkGraph(),
+                300,        // 最大HP
+                250.0f,     // X座標
+                180.0f,     // Y座標
+                0.5f        // 画像サイズ
+            );
+
+            // Enemy敵一覧に追加
+            enemies.push_back(std::move(newBoss));
+        }
+    }
+
     // 通常敵の出現要求を取得
     for (const auto& data : stageManager.GetSpawnRequests())
     {
@@ -562,6 +584,30 @@ void GameUpdate()
         }
 
         // ---------------------------------
+        // ボス撃破判定
+        // ---------------------------------
+
+        bool bossDefeated = false;
+
+        for (const auto& enemy : enemies)
+        {
+            // Boss型かどうかを判定
+            Boss* bossEnemy = dynamic_cast<Boss*>(enemy.get());
+
+            if (bossEnemy != nullptr && !enemy->IsAlive())
+            {
+                bossDefeated = true;
+                break;
+            }
+        }
+
+        // ボスを倒したらステージ進行
+        if (bossDefeated)
+        {
+            stageManager.NotifyBossDefeated();
+        }
+
+        // ---------------------------------
         // 倒された敵を削除
         // ---------------------------------
 
@@ -577,39 +623,32 @@ void GameUpdate()
             enemies.end()
         );
 
-        // 現在の艦隊が全滅したら次の艦隊へ
-        if (enemies.empty())
+        // 通常の艦隊が全滅した場合だけ通知
+        if (!bossDefeated && enemies.empty())
         {
             stageManager.NotifyFleetDefeated();
         }
+        // ---------------------------------
+        // ダメージ表記の更新
+        // ---------------------------------
 
-        if (!player.IsAlive())
-        {
-            gameOver = true;
-        }
-
-        // ダメージ表示の更新
         for (auto& text : damageTexts)
         {
             text.Update();
         }
 
-        // 表示時間が終わったものを削除
-        damageTexts.erase
-        (
-            std::remove_if
-            (
+        // 表示時間が終了したものを削除
+        damageTexts.erase(
+            std::remove_if(
                 damageTexts.begin(),
                 damageTexts.end(),
-                [](DamageText& text)
+                [](const DamageText& text)
                 {
                     return !text.IsActive();
                 }
             ),
             damageTexts.end()
         );
-
-        
 } 
    
 // ---------------------------------
@@ -645,7 +684,63 @@ void GameDraw()
     {
         enemy->Draw();
     }
+
     sword.Draw();
+
+    // ---------------------------------
+    // ボスHPバー
+    // ---------------------------------
+
+    for (auto& enemy : enemies)
+    {
+        Boss* bossEnemy = dynamic_cast<Boss*>(enemy.get());
+
+        if (bossEnemy != nullptr && bossEnemy->IsAlive())
+        {
+            int barX = 500;
+            int barY = 35;
+            int barWidth = 920;
+            int barHeight = 25;
+
+            int white = GetColor(255, 255, 255);
+            int red = GetColor(220, 30, 30);
+            int gray = GetColor(60, 60, 60);
+
+            int maxHP = bossEnemy->GetMaxHP();
+            int currentHP = bossEnemy->GetHP();
+
+            if (maxHP > 0)
+            {
+                float ratio = (float)currentHP / maxHP;
+                int currentWidth = (int)(barWidth * ratio);
+
+                DrawBox(
+                    barX, barY,
+                    barX + barWidth, barY + barHeight,
+                    gray, TRUE
+                );
+
+                DrawBox(
+                    barX, barY,
+                    barX + currentWidth, barY + barHeight,
+                    red, TRUE
+                );
+
+                DrawBox(
+                    barX, barY,
+                    barX + barWidth, barY + barHeight,
+                    white, FALSE
+                );
+
+                DrawFormatString(
+                    barX, barY + 30,
+                    white,
+                    "HAWK HP : %d / %d",
+                    currentHP, maxHP
+                );
+            }
+        }
+    }
 
     // 必殺技エフェクト
     sword.DrawSpecialEffect();

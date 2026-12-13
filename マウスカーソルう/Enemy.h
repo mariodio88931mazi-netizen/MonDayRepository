@@ -45,5 +45,5 @@ public:
     virtual int TakeDamage(int damage);
 
     bool IsAlive() const;
-    float GetRadius() const;
+    virtual float GetRadius() const;
 };

@@ -1,40 +1,33 @@
 #pragma once
+
 class ImageManager
 {
 public:
-	// 画像を読み込む
-	static bool Initialize();
+    // 画像を読み込む
+    static bool Initialize();
 
-	// 画像を開放する
-	static void Finalize();
+    // 画像を解放する
+    static void Finalize();
 
-	// 剣 画像
-	static int GetSwordGraph();
-\
-	// 背景　画像
-	static int GetBackGround();
+    // 剣画像
+    static int GetSwordGraph();
 
-	/// <summary>
-	/// 敵：鳥　画像
-	/// </summary>
-	/// <param name="index">画像番号(1～2)</param>
-	/// <returns></returns>
-	static int GetBirdGraph(int index);
+    // 背景画像
+    static int GetBackGround();
 
-	/// <summary>
-	/// エフェクト　画像
-	/// </summary>
-	/// <param name="index">画像番号(1～5)</param>
-	/// <returns></returns>
-	static int GetEffectGraph(int index);
+    // 敵：鳥画像
+    static int GetBirdGraph(int index);
 
-	// エフェクト　画像の数
-	static int GetEffectMax();
+    // ボス：鷹画像
+    static int GetHawkGraph();
 
-	// タイトルロゴ　画像
-	static int GetTitleGraph();
+    // エフェクト画像
+    static int GetEffectGraph(int index);
+    static int GetEffectMax();
 
-	// 必殺技がたまった時のマウスここを押してねっていう　画像
-	static int GetMouseIcon();
+    // タイトルロゴ画像
+    static int GetTitleGraph();
+
+    // マウスアイコン画像
+    static int GetMouseIcon();
 };
-

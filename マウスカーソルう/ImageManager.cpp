@@ -1,12 +1,13 @@
 #include "ImageManager.h"
 #include "DxLib.h"
+#include <cstdio>
 
 // 画像ハンドル
-int Titlegraph;
 int SwordGraph;
 int BackGround;
 int TitleGraph;
 int MouseIcon;
+int HawkGraph;
 
 const int BIRD_MAX = 2;
 int Enemy_BIRD[BIRD_MAX];
@@ -22,16 +23,24 @@ bool ImageManager::Initialize()
     TitleGraph = LoadGraph("img/Title.png");
     MouseIcon = LoadGraph("img/Mouseicon.png");
 
+    // 鷹のボス画像
+    HawkGraph = LoadGraph("img/enemy/Boss_hawk_Idol1.png");
+
+    if (SwordGraph == -1 ||
+        BackGround == -1 ||
+        TitleGraph == -1 ||
+        MouseIcon == -1 ||
+        HawkGraph == -1)
+    {
+        return false;
+    }
+
     // 鳥画像
     for (int i = 0; i < BIRD_MAX; i++)
     {
         char fileName[100];
 
-        sprintf_s(
-            fileName,
-            "img/enemy/BIRD%d.png",
-            i
-        );
+        sprintf_s(fileName, "img/enemy/BIRD%d.png", i);
 
         Enemy_BIRD[i] = LoadGraph(fileName);
 
@@ -68,6 +77,9 @@ void ImageManager::Finalize()
 {
     DeleteGraph(SwordGraph);
     DeleteGraph(BackGround);
+    DeleteGraph(TitleGraph);
+    DeleteGraph(MouseIcon);
+    DeleteGraph(HawkGraph);
 
     for (int i = 0; i < BIRD_MAX; i++)
     {
@@ -92,11 +104,17 @@ int ImageManager::GetBackGround()
 
 int ImageManager::GetBirdGraph(int index)
 {
-	if (index < 0 || index >= BIRD_MAX)
-	{
-		return -1;
-	}
-	return Enemy_BIRD[index];
+    if (index < 0 || index >= BIRD_MAX)
+    {
+        return -1;
+    }
+
+    return Enemy_BIRD[index];
+}
+
+int ImageManager::GetHawkGraph()
+{
+    return HawkGraph;
 }
 
 int ImageManager::GetEffectGraph(int index)
@@ -111,7 +129,7 @@ int ImageManager::GetEffectGraph(int index)
 
 int ImageManager::GetEffectMax()
 {
-	return EFFECT_MAX;
+    return EFFECT_MAX;
 }
 
 int ImageManager::GetTitleGraph()
