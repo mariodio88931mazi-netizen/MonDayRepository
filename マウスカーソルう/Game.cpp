@@ -11,6 +11,7 @@
 #include "Sword.h"
 #include "Bird.h"
 #include "Boss.h"
+#include "Feather.h"
 #include "skeleton.h"
 #include "Player.h"
 #include "Scene.h"
@@ -55,7 +56,6 @@ bool gameOver = false;
 int score = 0;
 int addMAXENEMY = 0;
 
-
 // エフェクトアニメーション
 const int EFFECT_SPEED = 5;
 
@@ -86,6 +86,8 @@ namespace
     std::vector<std::unique_ptr<Enemy>> enemies;
 
     StageManager stageManager;
+
+    std::vector<Feather> feathers;
 }
 
     /// --------------------------
@@ -207,6 +209,8 @@ namespace
         damageTexts.clear();
 
         enemies.clear();
+
+        feathers.clear();
 
         // ステージ初期化
         stageManager.Initialize();
@@ -334,6 +338,21 @@ void GameUpdate()
     sword.Update();
     player.Update();
 
+    for (auto& feather : feathers)
+    {
+        feather.Update();
+    }
+    feathers.erase(
+        std::remove_if(
+            feathers.begin(),
+            feathers.end(),
+            [](const Feather& feather)
+            {
+                return !feather.IsAlive();
+            }
+        ),
+        feathers.end()
+    );
     // ステージ更新
     stageManager.Update();
 
@@ -365,6 +384,54 @@ void GameUpdate()
 
     // 出現重複させない
     stageManager.ClearSpawnRequests();
+
+    // ---------------------------------
+// ボスの羽攻撃
+// ---------------------------------
+
+    for (auto& enemy : enemies)
+    {
+        Boss* boss = dynamic_cast<Boss*>(enemy.get());
+
+        if (boss == nullptr) continue;
+        if (!boss->IsAlive()) continue;
+
+        // 羽の発射要求を取得
+        if (boss->BossFeather())
+        {
+            float bossX = boss->GetX();
+            float bossY = boss->GetY();
+
+            float playerX = player.GetX();
+            float playerY = player.GetY();
+
+            // 扇状に5枚発射
+            const float angles[5] =
+            {
+                -0.5236f,
+                -0.2618f,
+                 0.0f,
+                 0.2618f,
+                 0.5236f
+            };
+
+            for (int i = 0; i < 5; i++)
+            {
+                Feather feather;
+
+                feather.Initialize(
+                    ImageManager::GetFeaTherGraph(),
+                    bossX,
+                    bossY,
+                    playerX,
+                    playerY,
+                    angles[i]
+                );
+
+                feathers.push_back(feather);
+            }
+        }
+    }
 
     // ---------------------------------
     // エフェクトアニメーション更新
@@ -583,6 +650,44 @@ void GameUpdate()
             }
         }
 
+        for (auto& feather : feathers)
+        {
+            if (!feather.IsAlive())continue;
+            if (!player.IsAlive())break;
+
+            float dx = player.GetX() - feather.GetX();
+            float dy = player.GetY() - feather.GetY();
+
+            float distance = sqrtf(dx * dx + dy * dy);
+
+            const float playerRadius = 10.0f;
+
+            if (!player.IsInvincible() &&
+                distance < playerRadius + feather.GetRadius())
+            {
+                int actualDamage = player.TakeDamage(2);
+
+                if (actualDamage > 0)
+                {
+                    DamageText text;
+
+                    text.Initialize(
+                        actualDamage,
+                        player.GetX(),
+                        player.GetY() - 40,
+                        0,
+                        0,
+                        255
+                    );
+
+                    damageTexts.push_back(text);
+                }
+
+                // 当たった羽を消す
+                feather.Kill();
+            }
+        }
+        
         // ---------------------------------
         // ボス撃破判定
         // ---------------------------------
@@ -740,6 +845,12 @@ void GameDraw()
                 );
             }
         }
+    }
+
+    // 羽の描画
+    for (auto& feather : feathers)
+    {
+        feather.Draw();
     }
 
     // 必殺技エフェクト

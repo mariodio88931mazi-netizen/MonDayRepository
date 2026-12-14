@@ -21,6 +21,9 @@ public:
     // ボス：鷹画像
     static int GetHawkGraph();
 
+    // ボス：羽
+    static int GetFeaTherGraph();
+
     // エフェクト画像
     static int GetEffectGraph(int index);
     static int GetEffectMax();

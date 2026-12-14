@@ -15,6 +15,9 @@ private:
 
     bool trunRL;
 
+    int featherTimer;
+    int featherInterval;
+    bool featherRequest;
 
 public:
     Boss();
@@ -34,4 +37,6 @@ public:
 
     int GetHP() const;
     int GetMaxHP() const;
+
+    int BossFeather();
 };

@@ -8,6 +8,7 @@ Boss::Boss()
     maxHp = 0;
 
     moveTime = 0.0f;
+    featherTimer = 0;
     moveSpeed = 0.005f;
 
     centerX = 960.0f;
@@ -16,7 +17,15 @@ Boss::Boss()
     moveWidth = 450.0f;
     moveHeight = 100.0f;
 
+    featherTimer = 0;
+    featherInterval = 180;
+
     trunRL = true;
+    featherRequest = false;
+
+    featherTimer = 0;
+    featherInterval = 180;
+    featherRequest = false;
 }
 
 // 初期化
@@ -45,6 +54,8 @@ void Boss::Initialize(
     centerY = 200.0f;
 
     trunRL = true;
+    featherTimer = 0;
+    featherRequest = false;
 }
 
 // ボス更新
@@ -61,6 +72,8 @@ void Boss::Update()
     x = centerX + moveWidth * sinf(moveTime);
     y = centerY + moveHeight * sinf(2.0f * moveTime);
 
+    featherTimer = featherTimer++;
+
     // 移動方向によって向きを変更
     if (x > oldX)
     {
@@ -69,6 +82,15 @@ void Boss::Update()
     else if (x < oldX)
     {
         trunRL = false;
+    }
+
+    // 羽攻撃タイマー
+    featherTimer++;
+
+    if (featherTimer >= featherInterval)
+    {
+        featherTimer = 0;
+        featherRequest = true;
     }
 }
 
@@ -121,3 +143,14 @@ int Boss::GetMaxHP() const
 {
     return maxHp;
 }
+
+int Boss::BossFeather()
+{
+    if (featherRequest)
+    {
+        featherRequest = false;
+        return true;
+    }
+    return false;
+};
+
