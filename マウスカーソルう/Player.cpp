@@ -1,4 +1,4 @@
-ï»¿#include "Player.h"
+#include "Player.h"
 #include "DxLib.h"
 #include "Game.h"
 
@@ -27,7 +27,7 @@ void Player::Initialize(
     move = moveEasing;
     alive = alivecheck;
 
-    // ç„¡æ•µæ™‚é–“ã®åˆæœŸåŒ–
+    // –³“GŠÔ‚Ì‰Šú‰»
     invincibleTimer = 0;
     invincibleDuration = 60;
 }
@@ -43,7 +43,7 @@ void Player::Update()
     X += (mouseX - X) * move;
     Y += (mouseY - Y) * move;
 
-    // ç„¡æ•µæ™‚é–“ã‚’æ¸›ã‚‰ã™
+    // –³“GŠÔ‚ğŒ¸‚ç‚·
     if (invincibleTimer > 0)
     {
         invincibleTimer--;
@@ -54,7 +54,7 @@ void Player::Draw()
 {
     if (!alive) return;
 
-    // ç„¡æ•µä¸­ã¯ç‚¹æ»…ã•ã›ã‚‹
+    // –³“G’†‚Í“_–Å‚³‚¹‚é
     if (invincibleTimer == 0 || invincibleTimer % 10 < 5)
     {
         int Color = GetColor(255, 0, 0);
@@ -77,7 +77,7 @@ void Player::Draw()
 
 int Player::TakeDamage(int damage)
 {
-    // æ­»äº¡ä¸­ãƒ»ç„¡æ•µä¸­ãƒ»ãƒ€ãƒ¡ãƒ¼ã‚¸0ä»¥ä¸‹ãªã‚‰ä½•ã‚‚ã—ãªã„
+    // €–S’†E–³“G’†Eƒ_ƒ[ƒW0ˆÈ‰º‚È‚ç‰½‚à‚µ‚È‚¢
     if (!alive || invincibleTimer > 0 || damage <= 0)
     {
         return 0;
@@ -85,7 +85,7 @@ int Player::TakeDamage(int damage)
 
     int actualDamage = damage;
 
-    // HPä»¥ä¸Šã®ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’å—ã‘ãŸå ´åˆ
+    // HPˆÈã‚Ìƒ_ƒ[ƒW‚ğó‚¯‚½ê‡
     if (actualDamage > HP)
     {
         actualDamage = HP;
@@ -99,7 +99,7 @@ int Player::TakeDamage(int damage)
         alive = false;
     }
 
-    // ç´„1ç§’é–“ç„¡æ•µ
+    // –ñ1•bŠÔ–³“G
     invincibleTimer = invincibleDuration;
 
     return actualDamage;
@@ -125,11 +125,6 @@ int Player::GetHP() const
     return HP;
 }
 
-int Player::GetAttackPower() const
-{
-    return Powor;
-}
-
 bool Player::IsAlive() const
 {
     return alive;
@@ -142,5 +137,5 @@ bool Player::IsInvincible() const
 
 void Player::HitCheck()
 {
-    // ä»Šå›ã¯Game.cppå´ã§æ•µã¨ã®æ¥è§¦åˆ¤å®šã‚’è¡Œã†
+    // ¡‰ñ‚ÍGame.cpp‘¤‚Å“G‚Æ‚ÌÚG”»’è‚ğs‚¤
 }

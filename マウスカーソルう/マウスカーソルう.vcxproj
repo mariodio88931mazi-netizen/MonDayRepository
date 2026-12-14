@@ -143,6 +143,7 @@
     <ClCompile Include="Boss.cpp" />
     <ClCompile Include="DamageText.cpp" />
     <ClCompile Include="Enemy.cpp" />
+    <ClCompile Include="Feather.cpp" />
     <ClCompile Include="Game.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
@@ -168,6 +169,7 @@
     <ClInclude Include="Boss.h" />
     <ClInclude Include="DamageText.h" />
     <ClInclude Include="Enemy.h" />
+    <ClInclude Include="Feather.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="ImageManager.h" />
     <ClInclude Include="Player.h" />

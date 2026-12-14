@@ -62,11 +62,15 @@ void Sword::Initialize(
     // Œ•ŠÖŒW
 	graph = graphHandle;
 
+    strength = power;
+
 	x = startX;
 	y = startY;
 
 	oldX = startX;
 	oldY = startY;
+
+    oldstrength = strength;
 
 	angle = startAngle;
 	targetAngle = startAngle;
@@ -133,6 +137,9 @@ void Sword::Update()
                 oldStartX, oldStartY,
                 oldEndX, oldEndY
             );
+
+            // UŒ‚—ÍƒŠƒZƒbƒg
+            strength = oldstrength;
         }
 
         return;
@@ -232,6 +239,16 @@ float Sword::GetY() const
 {
 	return y;
 }
+float Sword::GetStrenngth()const
+{
+    return strength;
+}
+
+float Sword::SpStrength()
+{
+    strength = strength + UP_SPATK_Add * UP_SPATK_Mul;
+    return strength;
+}
 
 // Œ•‚Ì•`‰æ
 void Sword::Draw()
@@ -298,6 +315,8 @@ bool Sword::StartSpecialAttack()
     {
         return false;
     }
+
+    SpStrength();
 
     if (SpGauge < SPECIAL_GAUGE_MAX) return false;
 
@@ -501,8 +520,8 @@ void Sword::DrawSpecialEffect() const
 
     // ƒGƒlƒ‹ƒM[‚ÌŒõü
     DrawLine(
-        (int)(tipX - specialX * 350),
-        (int)(tipY - specialY * 350),
+        (int)(tipX - specialX * 600),
+        (int)(tipY - specialY * 600),
         (int)tipX,
         (int)tipY,
         blue,

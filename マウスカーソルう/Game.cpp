@@ -501,7 +501,7 @@ void GameUpdate()
             if (hit)
             {
                 int actualDamage =
-                    enemy->TakeDamage(player.GetAttackPower());
+                    enemy->TakeDamage(sword.GetStrenngth());
 
                 if (actualDamage > 0 && !enemy->IsAlive())
                 {
@@ -698,7 +698,7 @@ void GameDraw()
         if (bossEnemy != nullptr && bossEnemy->IsAlive())
         {
             int barX = 500;
-            int barY = 35;
+            int barY = 850;
             int barWidth = 920;
             int barHeight = 25;
 

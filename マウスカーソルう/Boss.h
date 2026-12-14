@@ -6,6 +6,16 @@ class Boss : public Enemy
 private:
     int maxHp;
 
+    float moveTime;
+    float moveSpeed;
+    float centerX;
+    float centerY;
+    float moveWidth;
+    float moveHeight;
+
+    bool trunRL;
+
+
 public:
     Boss();
 
@@ -18,6 +28,7 @@ public:
     );
 
     void Update() override;
+    void Draw() override;
 
     float GetRadius() const override;
 

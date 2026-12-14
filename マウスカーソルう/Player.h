@@ -1,21 +1,21 @@
-ï»¿#pragma once
+#pragma once
 
 class Player
 {
 private:
-    int HP;                 // ä½“åŠ›
-    int EXP;                // çµŒé¨“å€¤
-    int Level;              // ãƒ¬ãƒ™ãƒ«
-    int Powor;              // æ”»æ’ƒåŠ›
+    int HP;                 // ‘Ì—Í
+    int EXP;                // ŒoŒ±’l
+    int Level;              // ƒŒƒxƒ‹
+    int Powor;              // UŒ‚—Í
 
-    float X, Y;             // ç¾åœ¨ã®åº§æ¨™
-    float targetX, targetY; // ç›®æ¨™åº§æ¨™
-    float move;              // ç§»å‹•ã®ãªã‚ã‚‰ã‹ã•
+    float X, Y;             // Œ»İ‚ÌÀ•W
+    float targetX, targetY; // –Ú•WÀ•W
+    float move;              // ˆÚ“®‚Ì‚È‚ß‚ç‚©‚³
 
-    bool alive;              // ç”Ÿå­˜çŠ¶æ…‹
+    bool alive;              // ¶‘¶ó‘Ô
 
-    int invincibleTimer;     // ç„¡æ•µæ™‚é–“
-    int invincibleDuration;  // ç„¡æ•µæ™‚é–“ã®é•·ã•
+    int invincibleTimer;     // –³“GŠÔ
+    int invincibleDuration;  // –³“GŠÔ‚Ì’·‚³
 
 public:
     void Initialize(
@@ -36,11 +36,10 @@ public:
     void HitCheck();
     int TakeDamage(int damage);
 
-    // è¿½åŠ ã™ã‚‹é–¢æ•°
+    // ’Ç‰Á‚·‚éŠÖ”
     float GetX() const;
     float GetY() const;
     int GetHP() const;
-    int GetAttackPower() const;
     bool IsAlive() const;
     bool IsInvincible() const;
 };

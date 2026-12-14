@@ -5,6 +5,7 @@ class Sword
 {
 private:
     int graph;     // 剣の画像
+    int strength;   // 剣の攻撃力
 	int exp;       // 剣の経験値
 	int level;     // 剣のレベル
 	float angle;        // 現在の角度
@@ -18,6 +19,8 @@ private:
 
     float oldX;
     float oldY;
+
+    float oldstrength;
 
     float velocity;       // 剣の移動速度
     float attackSpeed;    // 攻撃判定が出る速
@@ -38,6 +41,9 @@ private:
     const int SPECIAL_DURATION = 40;
     const int SPECIAL_GAUGE_MAX = 5;
 
+    // 追加ステータス
+    int UP_SPATK_Add = 5;
+    int UP_SPATK_Mul = 1.2;
 public:
     // 初期化
     void Initialize(
@@ -60,6 +66,8 @@ public:
 	// 座標取得(当たり判定用)
     float GetX() const;
 	float GetY() const;
+    // 攻撃力取得
+    float GetStrenngth()const;
 
     // 移動処理
     void Update();
@@ -68,7 +76,11 @@ public:
     void Draw();
 	void DrawEffect(float x, float y, float scale, float angle);
 
+    // 攻撃可能
 	float GetAttack() const;
+
+    // 必殺中攻撃力アップ
+    float SpStrength();
 
     // 必殺技開始
     bool StartSpecialAttack();

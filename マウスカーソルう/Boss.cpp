@@ -1,12 +1,25 @@
 #include "Boss.h"
+#include "DxLib.h"
+#include <cmath>
 
-// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
 Boss::Boss()
 {
     maxHp = 0;
+
+    moveTime = 0.0f;
+    moveSpeed = 0.005f;
+
+    centerX = 960.0f;
+    centerY = 200.0f;
+
+    moveWidth = 450.0f;
+    moveHeight = 100.0f;
+
+    trunRL = true;
 }
 
-// åˆæœŸåŒ–
+// ‰Šú‰»
 void Boss::Initialize(
     int graphHandle,
     int bossHP,
@@ -16,43 +29,94 @@ void Boss::Initialize(
 {
     maxHp = bossHP;
 
-    // é€šå¸¸æ•µã®åˆæœŸåŒ–å‡¦ç†ã‚’å†åˆ©ç”¨
     Enemy::Initialize(
         graphHandle,
         bossHP,
         startX,
         startY,
-        0.0f,       // ç§»å‹•é€Ÿåº¦0ï¼šãã®å ´ã«ç•™ã¾ã‚‹
+        0.0f,
         exRate,
         true
     );
+
+    moveTime = 0.0f;
+
+    centerX = 960.0f;
+    centerY = 200.0f;
+
+    trunRL = true;
 }
 
-// ãƒœã‚¹ã®æ›´æ–°
+// ƒ{ƒXXV
 void Boss::Update()
 {
-    if (!alive)
-    {
-        return;
-    }
+    if (!alive) return;
 
-    // ä»Šã¯å¾…æ©Ÿã™ã‚‹ã ã‘
-    // å¾Œã‹ã‚‰æ”»æ’ƒå‡¦ç†ã‚’è¿½åŠ ã™ã‚‹
+    // ŠÔ‚ği‚ß‚é
+    moveTime += moveSpeed;
+
+    // ‡š‹O“¹
+    float oldX = static_cast<float>(x);
+
+    x = centerX + moveWidth * sinf(moveTime);
+    y = centerY + moveHeight * sinf(2.0f * moveTime);
+
+    // ˆÚ“®•ûŒü‚É‚æ‚Á‚ÄŒü‚«‚ğ•ÏX
+    if (x > oldX)
+    {
+        trunRL = true;
+    }
+    else if (x < oldX)
+    {
+        trunRL = false;
+    }
 }
 
-// ãƒœã‚¹ã®å½“ãŸã‚Šåˆ¤å®š
+// ƒ{ƒX•`‰æ
+void Boss::Draw()
+{
+    if (!alive) return;
+
+    if (trunRL)
+    {
+        DrawRotaGraph(
+            static_cast<int>(x),
+            static_cast<int>(y),
+            scale,
+            0.0,
+            graph,
+            TRUE
+        );
+    }
+    else
+    {
+        DrawRotaGraph2(
+            static_cast<int>(x),
+            static_cast<int>(y),
+            0,
+            0,
+            scale,
+            0.0,
+            graph,
+            TRUE,
+            TRUE
+        );
+    }
+}
+
+// “–‚½‚è”»’è
 float Boss::GetRadius() const
 {
     return 70.0f;
 }
 
-// ç¾åœ¨HP
+// Œ»İHP
 int Boss::GetHP() const
 {
     return hp;
 }
 
-// æœ€å¤§HP
+// Å‘åHP
 int Boss::GetMaxHP() const
 {
     return maxHp;
