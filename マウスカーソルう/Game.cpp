@@ -294,7 +294,10 @@ namespace
 // ---------------------------------
 void GameUpdate()
 {
-    if (gameOver) return;
+    if (gameOver)
+    {
+        return GameOver();
+    }
 
     // ---------------------------------
     // ”wŒiƒXƒNƒ[ƒ‹

@@ -12,7 +12,7 @@ Feather::Feather()
     velocityY = 0.0f;
 
     angle = 0.0f;
-    speed = 5.0f;
+    speed = 1.0f;
 
     graph = -1;
     alive = false;
@@ -31,7 +31,7 @@ void Feather::Initialize(
     X = startX;
     Y = startY;
 
-    speed = 10.0f;
+    speed = 1.0f;
     alive = true;
 
     // プレイヤーの方向を計算
