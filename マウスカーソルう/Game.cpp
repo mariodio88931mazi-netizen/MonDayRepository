@@ -19,6 +19,8 @@
 #include "DamageText.h"
 #include "StageManager.h"
 #include "CutIn.h"
+#include "SwordCamera.h"
+
 
 // ---------------------------------
 // ƒOƒ[ƒoƒ‹•Ï”‚ÌÀ‘Ì
