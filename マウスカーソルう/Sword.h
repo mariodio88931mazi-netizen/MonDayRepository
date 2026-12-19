@@ -35,7 +35,7 @@ private:
     float specialY;
     int SpTimer;
     int SpGauge;
-
+    float glowtime;
   
     const float SPECIAL_SPEED = 55.0f;
     const int SPECIAL_DURATION = 40;
@@ -104,4 +104,10 @@ public:
 
     // 必殺エフェクト
     void DrawSpecialEffect() const;
+
+    // 必殺演出
+	void SpPerform() const;
+
+	// 必殺技開始可能か
+    bool CanStartSpecialAttack() const;
 };

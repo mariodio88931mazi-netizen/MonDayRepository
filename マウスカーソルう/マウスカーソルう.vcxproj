@@ -141,6 +141,7 @@
   <ItemGroup>
     <ClCompile Include="Bird.cpp" />
     <ClCompile Include="Boss.cpp" />
+    <ClCompile Include="CutIn.cpp" />
     <ClCompile Include="DamageText.cpp" />
     <ClCompile Include="Enemy.cpp" />
     <ClCompile Include="Feather.cpp" />
@@ -167,6 +168,7 @@
   <ItemGroup>
     <ClInclude Include="Bird.h" />
     <ClInclude Include="Boss.h" />
+    <ClInclude Include="CutIn.h" />
     <ClInclude Include="DamageText.h" />
     <ClInclude Include="Enemy.h" />
     <ClInclude Include="Feather.h" />

@@ -1,13 +1,13 @@
 {
     "Version": "1.2",
     "Data": {
-        "Source": "c:\\users\\student\\desktop\\mondayrepository\\マウスカーソルう\\game.h",
+        "Source": "c:\\users\\student\\documents\\mondayrepository\\マウスカーソルう\\game.h",
         "ProvidedModule": "",
         "Includes": [
-            "c:\\users\\student\\desktop\\mondayrepository\\マウスカーソルう\\packages\\dxlib.vc.3.2.4.3\\build\\native\\include\\dxlib.h",
-            "c:\\users\\student\\desktop\\mondayrepository\\マウスカーソルう\\packages\\dxlib.vc.3.2.4.3\\build\\native\\include\\dxcompileconfig.h",
-            "c:\\users\\student\\desktop\\mondayrepository\\マウスカーソルう\\packages\\dxlib.vc.3.2.4.3\\build\\native\\include\\dxdatatype.h",
-            "c:\\users\\student\\desktop\\mondayrepository\\マウスカーソルう\\packages\\dxlib.vc.3.2.4.3\\build\\native\\include\\dxcompileconfig.h",
+            "c:\\users\\student\\documents\\mondayrepository\\マウスカーソルう\\packages\\dxlib.vc.3.2.4.3\\build\\native\\include\\dxlib.h",
+            "c:\\users\\student\\documents\\mondayrepository\\マウスカーソルう\\packages\\dxlib.vc.3.2.4.3\\build\\native\\include\\dxcompileconfig.h",
+            "c:\\users\\student\\documents\\mondayrepository\\マウスカーソルう\\packages\\dxlib.vc.3.2.4.3\\build\\native\\include\\dxdatatype.h",
+            "c:\\users\\student\\documents\\mondayrepository\\マウスカーソルう\\packages\\dxlib.vc.3.2.4.3\\build\\native\\include\\dxcompileconfig.h",
             "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\stdio.h",
             "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt.h",
             "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.51.36231\\include\\vcruntime.h",
@@ -16,8 +16,8 @@
             "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.51.36231\\include\\vadefs.h",
             "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wstdio.h",
             "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_stdio_config.h",
-            "c:\\users\\student\\desktop\\mondayrepository\\マウスカーソルう\\packages\\dxlib.vc.3.2.4.3\\build\\native\\include\\dxdatatypewin.h",
-            "c:\\users\\student\\desktop\\mondayrepository\\マウスカーソルう\\packages\\dxlib.vc.3.2.4.3\\build\\native\\include\\dxcompileconfig.h",
+            "c:\\users\\student\\documents\\mondayrepository\\マウスカーソルう\\packages\\dxlib.vc.3.2.4.3\\build\\native\\include\\dxdatatypewin.h",
+            "c:\\users\\student\\documents\\mondayrepository\\マウスカーソルう\\packages\\dxlib.vc.3.2.4.3\\build\\native\\include\\dxcompileconfig.h",
             "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\um\\windows.h",
             "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\shared\\winapifamily.h",
             "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\shared\\winpackagefamily.h",
@@ -259,7 +259,7 @@
             "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\shared\\pshpack1.h",
             "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\shared\\poppack.h",
             "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\um\\dpa_dsa.h",
-            "c:\\users\\student\\desktop\\mondayrepository\\マウスカーソルう\\packages\\dxlib.vc.3.2.4.3\\build\\native\\include\\dxfunctionwin.h"
+            "c:\\users\\student\\documents\\mondayrepository\\マウスカーソルう\\packages\\dxlib.vc.3.2.4.3\\build\\native\\include\\dxfunctionwin.h"
         ],
         "ImportedModules": [],
         "ImportedHeaderUnits": []

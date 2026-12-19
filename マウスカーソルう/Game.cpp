@@ -18,6 +18,7 @@
 #include "ImageManager.h"
 #include "DamageText.h"
 #include "StageManager.h"
+#include "CutIn.h"
 
 // ---------------------------------
 // グローバル変数の実体
@@ -82,6 +83,11 @@ namespace
 {
     Sword sword;
     Player player;
+    CutIn cutin;
+
+	bool pendingSpecial = false;
+	bool pendingBossSpawn = false;
+
 
     std::vector<std::unique_ptr<Enemy>> enemies;
 
@@ -292,10 +298,49 @@ namespace
 // ---------------------------------
 // ゲーム更新
 // ---------------------------------
-void GameUpdate()
-{
-    if (gameOver) return;
- 
+    void GameUpdate()
+    {
+        if (gameOver) return;
+
+        int mouseInput = GetMouseInput();
+        bool rightClick = (mouseInput & MOUSE_INPUT_RIGHT) != 0;
+
+        // カットイン中
+        if (cutin.IsActive())
+        {
+            cutin.Update();
+
+            // カットイン終了
+            if (!cutin.IsActive())
+            {
+                // 必殺技を発動
+                if (pendingSpecial)
+                {
+                    sword.StartSpecialAttack();
+                    pendingSpecial = false;
+                }
+
+                // ボスを生成
+                if (pendingBossSpawn)
+                {
+                    auto newBoss = std::make_unique<Boss>();
+
+                    newBoss->Initialize(
+                        ImageManager::GetHawkGraph(),
+                        300,
+                        250.0f,
+                        180.0f,
+                        0.5f
+                    );
+
+                    enemies.push_back(std::move(newBoss));
+
+                    pendingBossSpawn = false;
+                }
+            }
+
+            return;
+        }
 
     // ---------------------------------
     // 背景スクロール
@@ -315,13 +360,17 @@ void GameUpdate()
     int currentMouseX, currentMouseY;
     GetMousePoint(&currentMouseX, &currentMouseY);
 
-    int mouseInput = GetMouseInput();
-    bool rightClick = (mouseInput & MOUSE_INPUT_RIGHT) != 0;
-
-    // 右クリックを押した瞬間だけ発動
+    // 右クリックを押した瞬間だけ判定
     if (rightClick && !oldRightClick)
     {
-        sword.StartSpecialAttack();
+        if (sword.CanStartSpecialAttack())
+        {
+            cutin.StartSpecial();
+            pendingSpecial = true;
+
+            oldRightClick = rightClick;
+            return;
+        }
     }
 
     // 次のフレーム用に保存
@@ -362,18 +411,9 @@ void GameUpdate()
     {
         if (stageManager.GetCurrentBossType() == BossType::Hawk)
         {
-            auto newBoss = std::make_unique<Boss>();
-
-            newBoss->Initialize(
-                ImageManager::GetHawkGraph(),
-                300,        // 最大HP
-                250.0f,     // X座標
-                180.0f,     // Y座標
-                0.5f        // 画像サイズ
-            );
-
-            // Enemy敵一覧に追加
-            enemies.push_back(std::move(newBoss));
+            cutin.StartBossWarning();
+            pendingBossSpawn = true;
+            return;
         }
     }
 
@@ -898,6 +938,9 @@ void GameDraw()
     // 必殺技ゲージ描画
     sword.DrawSpecialGauge();
     // DrawCollisionDebug();
+
+    // カットイン描画
+    cutin.Draw();
 }
 
 // ---------------------------------

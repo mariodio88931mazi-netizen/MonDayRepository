@@ -97,12 +97,17 @@ void Sword::Initialize(
     specialY = 0.0f;
     SpTimer = 0;
     SpGauge  = 0;
+
+    glowtime = 0.0f;
 }
 
 // 剣の移動・角度
 
 void Sword::Update()
 {
+    // 発光アニメーション用の時間
+    glowtime += 0.08f;
+
     if (specialActive)
     {
         // 移動前の剣の線分を保存
@@ -144,7 +149,6 @@ void Sword::Update()
 
         return;
     }
-
 
     // 前フレームの剣の線分を保存
     GetSwordSegment(
@@ -253,6 +257,12 @@ float Sword::SpStrength()
 // 剣の描画
 void Sword::Draw()
 {
+    // 必殺ゲージ最大で光る
+	if (specialActive == false && SpGauge == SPECIAL_GAUGE_MAX)
+	{
+		SpPerform();
+	}
+
 	DrawRotaGraph2
 	(
 		static_cast<int>(x),
@@ -316,9 +326,9 @@ bool Sword::StartSpecialAttack()
         return false;
     }
 
-    SpStrength();
-
     if (SpGauge < SPECIAL_GAUGE_MAX) return false;
+
+    SpStrength();
 
     DrawSpecialEffect();
 
@@ -547,4 +557,57 @@ void Sword::DrawSpecialEffect() const
         white,
         FALSE
     );
+}
+
+void Sword::SpPerform() const
+{
+    // ゲージが最大でなければ光らせない
+    if (SpGauge < SPECIAL_GAUGE_MAX)
+    {
+        return;
+    }
+
+    // 必殺技発動中は通常のオーラを消す
+    if (specialActive)
+    {
+        return;
+    }
+
+    // 剣の根元と先端
+    float startX, startY;
+    float endX, endY;
+
+    GetSwordSegment(
+        startX, startY,
+        endX, endY
+    );
+
+    // 光の明滅
+    float pulse = (sinf(glowtime) + 1.0f) / 2.0f;
+
+    int alpha = 70 + (int)(100 * pulse);
+
+    // 明滅に合わせて画像サイズも少し変える
+    float lightScale = 0.30f + 0.05f * pulse;
+
+    SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
+
+	DrawRotaGraph(
+        static_cast<int>(startX),
+        static_cast<int>(startY),
+        lightScale,
+        0.0f,
+		ImageManager::GetBlueLightGraph(),
+		TRUE
+	);
+
+
+    // 描画設定を元に戻す
+    SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+}
+
+bool Sword::CanStartSpecialAttack() const
+{
+    return !specialActive &&
+        SpGauge >= SPECIAL_GAUGE_MAX;
 }

@@ -24,6 +24,9 @@ public:
     // ボス：羽
     static int GetFeaTherGraph();
 
+	// 剣が光る時の画像
+	static int GetBlueLightGraph();
+
     // エフェクト画像
     static int GetEffectGraph(int index);
     static int GetEffectMax();

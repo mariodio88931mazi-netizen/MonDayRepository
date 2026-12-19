@@ -9,6 +9,7 @@ int TitleGraph;
 int MouseIcon;
 int HawkGraph;
 int FeatherGraph;
+int BlueLightGraph;
 
 const int BIRD_MAX = 2;
 int Enemy_BIRD[BIRD_MAX];
@@ -24,6 +25,7 @@ bool ImageManager::Initialize()
     TitleGraph = LoadGraph("img/Title.png");
     MouseIcon = LoadGraph("img/Mouseicon.png");
     FeatherGraph = LoadGraph("img/enemy/Feather.png");
+    BlueLightGraph = LoadGraph("img/effect/BlueLight.png");
 
     // ‘é‚Ìƒ{ƒX‰æ‘œ
     HawkGraph = LoadGraph("img/enemy/Boss_hawk_Idol1.png");
@@ -33,7 +35,8 @@ bool ImageManager::Initialize()
         TitleGraph == -1 ||
         MouseIcon == -1 ||
         HawkGraph == -1 ||
-        FeatherGraph == -1)
+        FeatherGraph == -1 ||
+        BlueLightGraph == -1)
     {
         return false;
     }
@@ -84,6 +87,7 @@ void ImageManager::Finalize()
     DeleteGraph(MouseIcon);
     DeleteGraph(HawkGraph);
     DeleteGraph(FeatherGraph);
+	DeleteGraph(BlueLightGraph);
 
     for (int i = 0; i < BIRD_MAX; i++)
     {
@@ -149,4 +153,9 @@ int ImageManager::GetMouseIcon()
 int ImageManager::GetFeaTherGraph()
 {
     return FeatherGraph;
+}
+
+int ImageManager::GetBlueLightGraph()
+{
+	return BlueLightGraph;
 }
