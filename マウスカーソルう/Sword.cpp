@@ -606,6 +606,33 @@ void Sword::SpPerform() const
     SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 }
 
+// 必殺カットインスポットライト
+void Sword::DrawSpecialSpotlight()
+{
+    // 光の明滅
+    glowtime += 0.08f;
+
+    float pulse = (sinf(glowtime) + 1.0f) / 2.0f;
+
+    // 光の大きさ
+    float lightScale = 0.65f + 0.10f * pulse;
+
+    // 光の透明度
+    int alpha = 100 + (int)(70 * pulse);
+
+    SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
+
+    // 剣の根本を中心に青い光を描画
+    DrawRotaGraph(
+        (int)x,
+        (int)y,
+        lightScale,
+        0.0f,
+        ImageManager::GetBlueLightGraph(),
+        TRUE
+    );
+    SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+}
 bool Sword::CanStartSpecialAttack() const
 {
     return !specialActive &&

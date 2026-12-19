@@ -164,6 +164,7 @@
     <ClCompile Include="skeleton.cpp" />
     <ClCompile Include="StageManager.cpp" />
     <ClCompile Include="Sword.cpp" />
+    <ClCompile Include="SwordCamera.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Bird.h" />
@@ -180,6 +181,7 @@
     <ClInclude Include="skeleton.h" />
     <ClInclude Include="StageManager.h" />
     <ClInclude Include="Sword.h" />
+    <ClInclude Include="SwordCamera.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

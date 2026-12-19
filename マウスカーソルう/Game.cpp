@@ -831,8 +831,6 @@ void GameDraw()
         enemy->Draw();
     }
 
-    sword.Draw();
-
     // ---------------------------------
     // ボスHPバー
     // ---------------------------------
@@ -894,10 +892,6 @@ void GameDraw()
         feather.Draw();
     }
 
-    // 必殺技エフェクト
-    sword.DrawSpecialEffect();
-    player.Draw();
-
     // エフェクトを表示
     if (GraphActive)
     {
@@ -927,20 +921,38 @@ void GameDraw()
 
     SetFontSize(25);
 
-    // スコア表示
-    DrawFormatString
-    (
-        1000, 50,
-        GetColor(255, 0, 0),
-        "score : %d", score
-    );
-
     // 必殺技ゲージ描画
     sword.DrawSpecialGauge();
     // DrawCollisionDebug();
 
+    //---------------------------
     // カットイン描画
-    cutin.Draw();
+    //---------------------------
+
+    if (cutin.GetType() == CutInState::Special)
+    {
+        cutin.Draw();
+
+        sword.DrawSpecialSpotlight();
+    }
+
+    // 剣を最後に描画して明るく見せる
+    sword.Draw();
+    player.Draw();
+
+    sword.DrawSpecialEffect();
+
+    //---------------------------
+    // UI描画
+    //---------------------------
+
+    SetFontSize(25);
+
+    DrawFormatString(
+        1000, 50,
+        GetColor(255, 0, 0),
+        "score : %d", score
+    );
 }
 
 // ---------------------------------

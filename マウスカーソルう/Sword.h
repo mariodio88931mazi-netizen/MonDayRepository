@@ -110,4 +110,7 @@ public:
 
 	// 必殺技開始可能か
     bool CanStartSpecialAttack() const;
+
+    // 必殺技カットイン用スポットライト
+    void DrawSpecialSpotlight();
 };

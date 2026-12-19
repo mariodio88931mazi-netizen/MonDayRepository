@@ -61,6 +61,8 @@ void CutIn::Draw()
             TRUE
         );
 
+
+
         SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
     }
 
