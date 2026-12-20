@@ -86,6 +86,7 @@ namespace
     Sword sword;
     Player player;
     CutIn cutin;
+    SwordCamera swordCamera;
 
 	bool pendingSpecial = false;
 	bool pendingBossSpawn = false;
@@ -96,6 +97,8 @@ namespace
     StageManager stageManager;
 
     std::vector<Feather> feathers;
+
+    int worldScreen = -1;
 }
 
     /// --------------------------
@@ -220,12 +223,47 @@ namespace
 
         feathers.clear();
 
+        swordCamera.Initialize();
+
         // ステージ初期化
         stageManager.Initialize();
+
+        // カメラ
+        worldScreen = MakeScreen(1920, 1080, TRUE);
+
+        int worldWidth = 0;
+        int worldHeight = 0;
+
+        GetGraphSize(worldScreen, &worldWidth, &worldHeight);
+
+        printfDx(
+            "worldScreen : %d x %d\n",
+            worldWidth,
+            worldHeight
+        );
+
+        int bgWidth = 0;
+        int bgHeight = 0;
+
+        GetGraphSize(BackGround, &bgWidth, &bgHeight);
+
+        printfDx(
+            "BackGround : %d x %d\n",
+            bgWidth,
+            bgHeight
+        );
+
+        if (worldScreen == -1)
+        {
+            return false;
+        }
 
         return true;
     }
 
+    //
+    //
+    //
     void SpawnEnemy(const StageSpawnData& data)
     {
         switch (data.type)
@@ -264,6 +302,9 @@ namespace
         }
     }
 
+    //
+    //
+    //
     float PointToSegmentDistance(
         float px, float py,
         float ax, float ay,
@@ -297,12 +338,15 @@ namespace
 
         return sqrtf(dx * dx + dy * dy);
     }
+
 // ---------------------------------
 // ゲーム更新
 // ---------------------------------
     void GameUpdate()
     {
         if (gameOver) return;
+
+        swordCamera.Update();
 
         int mouseInput = GetMouseInput();
         bool rightClick = (mouseInput & MOUSE_INPUT_RIGHT) != 0;
@@ -315,6 +359,9 @@ namespace
             // カットイン終了
             if (!cutin.IsActive())
             {
+                // ズームを元に戻す
+                swordCamera.EndZoom();
+
                 // 必殺技を発動
                 if (pendingSpecial)
                 {
@@ -344,315 +391,320 @@ namespace
             return;
         }
 
-    // ---------------------------------
-    // 背景スクロール
-    // ---------------------------------
+        // ---------------------------------
+        // 背景スクロール
+        // ---------------------------------
 
-    bgX += scrollSpeed;
+        bgX += scrollSpeed;
 
-    if (bgX >= screenWidth)
-    {
-        bgX = 0.0;
-    }
-
-    // ---------------------------------
-    // 必殺技の入力処理
-    // ---------------------------------
-
-    int currentMouseX, currentMouseY;
-    GetMousePoint(&currentMouseX, &currentMouseY);
-
-    // 右クリックを押した瞬間だけ判定
-    if (rightClick && !oldRightClick)
-    {
-        if (sword.CanStartSpecialAttack())
+        if (bgX >= screenWidth)
         {
-            cutin.StartSpecial();
-            pendingSpecial = true;
-
-            oldRightClick = rightClick;
-            return;
+            bgX = 0.0;
         }
-    }
 
-    // 次のフレーム用に保存
-    oldMouseX = currentMouseX;
-    oldMouseY = currentMouseY;
-    oldRightClick = rightClick;
+        // ---------------------------------
+        // 必殺技の入力処理
+        // ---------------------------------
 
-    // ---------------------------------
-    // オブジェクト更新
-    // ---------------------------------
-	for (auto& enemy : enemies)
-	{
-		enemy->Update();
-	}
-    sword.Update();
-    player.Update();
+        int currentMouseX, currentMouseY;
+        GetMousePoint(&currentMouseX, &currentMouseY);
 
-    for (auto& feather : feathers)
-    {
-        feather.Update();
-    }
-    feathers.erase(
-        std::remove_if(
-            feathers.begin(),
-            feathers.end(),
-            [](const Feather& feather)
-            {
-                return !feather.IsAlive();
-            }
-        ),
-        feathers.end()
-    );
-    // ステージ更新
-    stageManager.Update();
-
-    // ボス出現要求を確認
-    if (stageManager.ConsumeBossSpawnRequest())
-    {
-        if (stageManager.GetCurrentBossType() == BossType::Hawk)
+        // 右クリックを押した瞬間だけ判定
+        if (rightClick && !oldRightClick)
         {
-            cutin.StartBossWarning();
-            pendingBossSpawn = true;
-            return;
-        }
-    }
-
-    // 通常敵の出現要求を取得
-    for (const auto& data : stageManager.GetSpawnRequests())
-    {
-        SpawnEnemy(data);
-    }
-
-    // 出現重複させない
-    stageManager.ClearSpawnRequests();
-
-    // ---------------------------------
-// ボスの羽攻撃
-// ---------------------------------
-
-    for (auto& enemy : enemies)
-    {
-        Boss* boss = dynamic_cast<Boss*>(enemy.get());
-
-        if (boss == nullptr) continue;
-        if (!boss->IsAlive()) continue;
-
-        // 羽の発射要求を取得
-        if (boss->BossFeather())
-        {
-            float bossX = boss->GetX();
-            float bossY = boss->GetY();
-
-            float playerX = player.GetX();
-            float playerY = player.GetY();
-
-            // 扇状に5枚発射
-            const float angles[5] =
+            if (sword.CanStartSpecialAttack())
             {
-                -0.5236f,
-                -0.2618f,
-                 0.0f,
-                 0.2618f,
-                 0.5236f
-            };
+                cutin.StartSpecial();
+                pendingSpecial = true;
 
-            for (int i = 0; i < 5; i++)
-            {
-                Feather feather;
-
-                feather.Initialize(
-                    ImageManager::GetFeaTherGraph(),
-                    bossX,
-                    bossY,
-                    playerX,
-                    playerY,
-                    angles[i]
+                swordCamera.StartZoom(
+                    sword.GetX(),
+                    sword.GetY()
                 );
 
-                feathers.push_back(feather);
+                oldRightClick = rightClick;
+                return;
             }
         }
-    }
 
-    // ---------------------------------
-    // エフェクトアニメーション更新
-    // ---------------------------------
+        // 次のフレーム用に保存
+        oldMouseX = currentMouseX;
+        oldMouseY = currentMouseY;
+        oldRightClick = rightClick;
 
-    if (GraphActive)
-    {
-        effectCount++;
-
-        // 5フレームごとに次の画像へ
-        if (effectCount >= EFFECT_SPEED)
+        // ---------------------------------
+        // オブジェクト更新
+        // ---------------------------------
+        for (auto& enemy : enemies)
         {
-            effectCount = 0;
-            effectFrame++;
+            enemy->Update();
+        }
+        sword.Update();
+        player.Update();
 
-            // 最後の画像まで再生したら終了
-            if (effectFrame >= ImageManager::GetEffectMax())
+        for (auto& feather : feathers)
+        {
+            feather.Update();
+        }
+        feathers.erase(
+            std::remove_if(
+                feathers.begin(),
+                feathers.end(),
+                [](const Feather& feather)
+                {
+                    return !feather.IsAlive();
+                }
+            ),
+            feathers.end()
+        );
+        // ステージ更新
+        stageManager.Update();
+
+        // ボス出現要求を確認
+        if (stageManager.ConsumeBossSpawnRequest())
+        {
+            if (stageManager.GetCurrentBossType() == BossType::Hawk)
             {
-                GraphActive = false;
+                cutin.StartBossWarning();
+                pendingBossSpawn = true;
+                return;
             }
         }
-    }
 
- // ---------------------------------
- // 剣の攻撃判定
- // ---------------------------------
-
-    if (!sword.GetAttack())
-    {
-        effectHitThisAttack = false;
-    }
-
- //&& !effectHitThisAttack
-    if (sword.GetAttack())
-    {
-        // ---------------------------------
-        // 前フレームと現在の剣の線分を取得
-        // ---------------------------------
-
-        float oldStartX, oldStartY;
-        float oldEndX, oldEndY;
-
-        float startX, startY;
-        float endX, endY;
-
-        sword.GetOldSwordSegment(
-            oldStartX, oldStartY,
-            oldEndX, oldEndY
-        );
-
-        sword.GetSwordSegment(
-            startX, startY,
-            endX, endY
-        );
-
-        // ---------------------------------
-        // 剣が移動した距離を計算
-        // ---------------------------------
-
-        float rootMove = sqrtf(
-            (startX - oldStartX) * (startX - oldStartX) +
-            (startY - oldStartY) * (startY - oldStartY)
-        );
-
-        float tipMove = sqrtf(
-            (endX - oldEndX) * (endX - oldEndX) +
-            (endY - oldEndY) * (endY - oldEndY)
-        );
-
-        // 根元と先端のうち、大きい移動距離を使う
-        float maxMove = (rootMove > tipMove) ? rootMove : tipMove;
-
-        // 約8ピクセル間隔で途中の剣を調べる
-        int steps = (int)ceilf(maxMove / 8.0f);
-
-        if (steps < 1)
+        // 通常敵の出現要求を取得
+        for (const auto& data : stageManager.GetSpawnRequests())
         {
-            steps = 1;
+            SpawnEnemy(data);
         }
 
+        // 出現重複させない
+        stageManager.ClearSpawnRequests();
+
         // ---------------------------------
-        // 敵とのスイープ判定
-        // ---------------------------------
+    // ボスの羽攻撃
+    // ---------------------------------
 
         for (auto& enemy : enemies)
         {
-            if (!enemy->IsAlive()) continue;
+            Boss* boss = dynamic_cast<Boss*>(enemy.get());
 
-            const float enemyRadius = enemy->GetRadius();
-            const float swordRadius = 12.0f;
+            if (boss == nullptr) continue;
+            if (!boss->IsAlive()) continue;
 
-            bool hit = false;
-
-            // 前フレームから現在までの剣を順番に調べる
-            for (int i = 0; i <= steps; i++)
+            // 羽の発射要求を取得
+            if (boss->BossFeather())
             {
-                float t = (float)i / steps;
+                float bossX = boss->GetX();
+                float bossY = boss->GetY();
 
-                // 剣の根元を補間
-                float sampleStartX =
-                    oldStartX + (startX - oldStartX) * t;
+                float playerX = player.GetX();
+                float playerY = player.GetY();
 
-                float sampleStartY =
-                    oldStartY + (startY - oldStartY) * t;
-
-                // 剣の先端を補間
-                float sampleEndX =
-                    oldEndX + (endX - oldEndX) * t;
-
-                float sampleEndY =
-                    oldEndY + (endY - oldEndY) * t;
-
-                // 途中の剣と敵との距離を調べる
-                float distance = PointToSegmentDistance(
-                    enemy->GetX(),
-                    enemy->GetY(),
-                    sampleStartX,
-                    sampleStartY,
-                    sampleEndX,
-                    sampleEndY
-                );
-
-                if (distance <= enemyRadius + swordRadius)
+                // 扇状に5枚発射
+                const float angles[5] =
                 {
-                    hit = true;
+                    -0.5236f,
+                    -0.2618f,
+                     0.0f,
+                     0.2618f,
+                     0.5236f
+                };
+
+                for (int i = 0; i < 5; i++)
+                {
+                    Feather feather;
+
+                    feather.Initialize(
+                        ImageManager::GetFeaTherGraph(),
+                        bossX,
+                        bossY,
+                        playerX,
+                        playerY,
+                        angles[i]
+                    );
+
+                    feathers.push_back(feather);
+                }
+            }
+        }
+
+        // ---------------------------------
+        // エフェクトアニメーション更新
+        // ---------------------------------
+
+        if (GraphActive)
+        {
+            effectCount++;
+
+            // 5フレームごとに次の画像へ
+            if (effectCount >= EFFECT_SPEED)
+            {
+                effectCount = 0;
+                effectFrame++;
+
+                // 最後の画像まで再生したら終了
+                if (effectFrame >= ImageManager::GetEffectMax())
+                {
+                    GraphActive = false;
+                }
+            }
+        }
+
+        // ---------------------------------
+        // 剣の攻撃判定
+        // ---------------------------------
+
+        if (!sword.GetAttack())
+        {
+            effectHitThisAttack = false;
+        }
+
+        //&& !effectHitThisAttack
+        if (sword.GetAttack())
+        {
+            // ---------------------------------
+            // 前フレームと現在の剣の線分を取得
+            // ---------------------------------
+
+            float oldStartX, oldStartY;
+            float oldEndX, oldEndY;
+
+            float startX, startY;
+            float endX, endY;
+
+            sword.GetOldSwordSegment(
+                oldStartX, oldStartY,
+                oldEndX, oldEndY
+            );
+
+            sword.GetSwordSegment(
+                startX, startY,
+                endX, endY
+            );
+
+            // ---------------------------------
+            // 剣が移動した距離を計算
+            // ---------------------------------
+
+            float rootMove = sqrtf(
+                (startX - oldStartX) * (startX - oldStartX) +
+                (startY - oldStartY) * (startY - oldStartY)
+            );
+
+            float tipMove = sqrtf(
+                (endX - oldEndX) * (endX - oldEndX) +
+                (endY - oldEndY) * (endY - oldEndY)
+            );
+
+            // 根元と先端のうち、大きい移動距離を使う
+            float maxMove = (rootMove > tipMove) ? rootMove : tipMove;
+
+            // 約8ピクセル間隔で途中の剣を調べる
+            int steps = (int)ceilf(maxMove / 8.0f);
+
+            if (steps < 1)
+            {
+                steps = 1;
+            }
+
+            // ---------------------------------
+            // 敵とのスイープ判定
+            // ---------------------------------
+
+            for (auto& enemy : enemies)
+            {
+                if (!enemy->IsAlive()) continue;
+
+                const float enemyRadius = enemy->GetRadius();
+                const float swordRadius = 12.0f;
+
+                bool hit = false;
+
+                // 前フレームから現在までの剣を順番に調べる
+                for (int i = 0; i <= steps; i++)
+                {
+                    float t = (float)i / steps;
+
+                    // 剣の根元を補間
+                    float sampleStartX =
+                        oldStartX + (startX - oldStartX) * t;
+
+                    float sampleStartY =
+                        oldStartY + (startY - oldStartY) * t;
+
+                    // 剣の先端を補間
+                    float sampleEndX =
+                        oldEndX + (endX - oldEndX) * t;
+
+                    float sampleEndY =
+                        oldEndY + (endY - oldEndY) * t;
+
+                    // 途中の剣と敵との距離を調べる
+                    float distance = PointToSegmentDistance(
+                        enemy->GetX(),
+                        enemy->GetY(),
+                        sampleStartX,
+                        sampleStartY,
+                        sampleEndX,
+                        sampleEndY
+                    );
+
+                    if (distance <= enemyRadius + swordRadius)
+                    {
+                        hit = true;
+                        break;
+                    }
+                }
+
+                // ---------------------------------
+                // ヒットした場合の処理
+                // ---------------------------------
+
+                if (hit)
+                {
+                    int actualDamage =
+                        enemy->TakeDamage(sword.GetStrenngth());
+
+                    if (actualDamage > 0 && !enemy->IsAlive())
+                    {
+                        score += 100;
+
+                        // 敵を1体倒すごとにゲージを1増やす
+                        sword.AddSpecial();
+                    }
+
+                    // 実際にダメージを与えた場合だけ表示
+                    if (actualDamage > 0)
+                    {
+                        DamageText text;
+
+                        text.Initialize(
+                            actualDamage,
+                            enemy->GetX(),
+                            enemy->GetY() - 60,
+                            255,
+                            0,
+                            0
+                        );
+
+                        damageTexts.push_back(text);
+                    }
+
+                    // ヒットエフェクト
+                    effectX = enemy->GetX();
+                    effectY = enemy->GetY();
+
+                    effectFrame = 0;
+                    effectCount = 0;
+                    GraphActive = true;
+
+                    // この攻撃では再度ヒットしない
+                    effectHitThisAttack = true;
+
                     break;
                 }
             }
-
-            // ---------------------------------
-            // ヒットした場合の処理
-            // ---------------------------------
-
-            if (hit)
-            {
-                int actualDamage =
-                    enemy->TakeDamage(sword.GetStrenngth());
-
-                if (actualDamage > 0 && !enemy->IsAlive())
-                {
-                    score += 100;
-
-                    // 敵を1体倒すごとにゲージを1増やす
-                    sword.AddSpecial();
-                }
-
-                // 実際にダメージを与えた場合だけ表示
-                if (actualDamage > 0)
-                {
-                    DamageText text;
-
-                    text.Initialize(
-                        actualDamage,
-                        enemy->GetX(),
-                        enemy->GetY() - 60,
-                        255,
-                        0,
-                        0
-                    );
-
-                    damageTexts.push_back(text);
-                }
-
-                // ヒットエフェクト
-                effectX = enemy->GetX();
-                effectY = enemy->GetY();
-
-                effectFrame = 0;
-                effectCount = 0;
-                GraphActive = true;
-
-                // この攻撃では再度ヒットしない
-                effectHitThisAttack = true;
-
-                break;
-            }
         }
-    }
 
 
         // ---------------------------------
@@ -730,7 +782,7 @@ namespace
                 feather.Kill();
             }
         }
-        
+
         // ---------------------------------
         // ボス撃破判定
         // ---------------------------------
@@ -797,7 +849,7 @@ namespace
             ),
             damageTexts.end()
         );
-} 
+    }
    
 // ---------------------------------
 // ゲーム描画
@@ -805,6 +857,12 @@ namespace
 
 void GameDraw()
 {
+    // 描画先を一時画面に変更
+    SetDrawScreen(worldScreen);
+
+    // 画面をクリア
+    ClearDrawScreen();
+
     // 背景1枚目
     DrawExtendGraph
     (
@@ -827,11 +885,106 @@ void GameDraw()
         FALSE
     );
 
+    DrawFormatString(
+        20, 160,
+        GetColor(255, 255, 0),
+        "bgX : %.1f / screenWidth : %d",
+        bgX, screenWidth
+    );
+
     // キャラクター描画
     for (auto& enemy : enemies)
     {
         enemy->Draw();
     }
+
+    // 羽の描画
+    for (auto& feather : feathers)
+    {
+        feather.Draw();
+    }
+
+    // エフェクトを表示
+    if (GraphActive)
+    {
+        DrawRotaGraph
+        (
+            (int)effectX,
+            (int)effectY,
+            1.0,
+            0.0,
+            ImageManager::GetEffectGraph(effectFrame),
+            TRUE
+        ); 
+        // HIT表示
+        DrawFormatString
+        (
+            600, 600,
+            GetColor(255, 0, 0),
+            "HIT!"
+        );
+    }
+
+    // ダメージ表記
+    for (auto& text : damageTexts)
+    {
+        text.Draw();
+    }
+
+    //---------------------------
+    // カットイン描画
+    //---------------------------
+
+    if (cutin.IsActive())
+    {
+        cutin.Draw();
+
+        if (cutin.GetType() == CutInState::Special)
+        {
+            sword.DrawSpecialSpotlight();
+        }
+    }
+
+    // 剣を最後に描画して明るく見せる
+    sword.Draw();
+    player.Draw();
+
+    // ---------------------------------
+    // カメラを使ってメイン画面に表示
+    // ---------------------------------
+
+    SetDrawScreen(DX_SCREEN_BACK);
+
+    int drawWidth = 0;
+    int drawHeight = 0;
+
+    // 実際の描画先サイズを取得
+    GetDrawScreenSize(&drawWidth, &drawHeight);
+
+    float zoom = swordCamera.GetZoom();
+
+    float viewWidth = 1920.0f / zoom;
+    float viewHeight = 1080.0f / zoom;
+
+    float left = swordCamera.GetX() - viewWidth / 2.0f;
+    float top = swordCamera.GetY() - viewHeight / 2.0f;
+
+    left = fmaxf(0.0f, fminf(left, 1920.0f - viewWidth));
+    top = fmaxf(0.0f, fminf(top, 1080.0f - viewHeight));
+
+    DrawRectExtendGraph(
+        0, 0,
+        1920, 1080,
+        (int)left,
+        (int)top,
+        (int)(left + viewWidth),
+        (int)(top + viewHeight),
+        worldScreen,
+        TRUE
+    );
+    // ---------------------------------
+    // UIはズームの外で描画
+    // ---------------------------------
 
     // ---------------------------------
     // ボスHPバー
@@ -888,67 +1041,9 @@ void GameDraw()
         }
     }
 
-    // 羽の描画
-    for (auto& feather : feathers)
-    {
-        feather.Draw();
-    }
-
-    // エフェクトを表示
-    if (GraphActive)
-    {
-        DrawRotaGraph
-        (
-            (int)effectX,
-            (int)effectY,
-            1.0,
-            0.0,
-            ImageManager::GetEffectGraph(effectFrame),
-            TRUE
-        ); 
-        // HIT表示
-        DrawFormatString
-        (
-            600, 600,
-            GetColor(255, 0, 0),
-            "HIT!"
-        );
-    }
-
-    // ダメージ表記
-    for (auto& text : damageTexts)
-    {
-        text.Draw();
-    }
-
     SetFontSize(25);
 
-    // 必殺技ゲージ描画
     sword.DrawSpecialGauge();
-    // DrawCollisionDebug();
-
-    //---------------------------
-    // カットイン描画
-    //---------------------------
-
-    if (cutin.GetType() == CutInState::Special)
-    {
-        cutin.Draw();
-
-        sword.DrawSpecialSpotlight();
-    }
-
-    // 剣を最後に描画して明るく見せる
-    sword.Draw();
-    player.Draw();
-
-    sword.DrawSpecialEffect();
-
-    //---------------------------
-    // UI描画
-    //---------------------------
-
-    SetFontSize(25);
 
     DrawFormatString(
         1000, 50,
@@ -960,9 +1055,14 @@ void GameDraw()
 // ---------------------------------
 // ゲーム終了処理
 // ---------------------------------
-
 void GameFinalize()
 {
+    if (worldScreen != -1)
+    {
+        DeleteGraph(worldScreen);
+        worldScreen = -1;
+    }
+
     ImageManager::Finalize();
 }
 

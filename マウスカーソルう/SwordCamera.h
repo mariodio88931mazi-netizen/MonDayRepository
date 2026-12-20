@@ -12,6 +12,9 @@ private:
 
     bool zooming;        // ズーム中かどうか
 
+    float targetX;       // ターゲットのX座標
+    float targetY;       //  " Y座標
+
 public:
     SwordCamera();
 
@@ -32,4 +35,7 @@ public:
 
     // ズーム中か確認
     bool IsZooming() const;
+
+    // ズーム終了
+    void EndZoom();
 };

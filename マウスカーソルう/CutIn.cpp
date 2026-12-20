@@ -1,11 +1,12 @@
+#include <cmath>
 #include "CutIn.h"
 #include "DxLib.h"
 
-// コンストラクタ
 CutIn::CutIn()
 {
     state = CutInState::None;
-    timer = 0;
+    startTime = 0;
+    duration = 0;
     active = false;
 }
 
@@ -13,7 +14,8 @@ CutIn::CutIn()
 void CutIn::StartSpecial()
 {
     state = CutInState::Special;
-    timer = SPECIAL_DURATION;
+    startTime = GetNowCount();
+    duration = SPECIAL_DURATION;
     active = true;
 }
 
@@ -21,11 +23,11 @@ void CutIn::StartSpecial()
 void CutIn::StartBossWarning()
 {
     state = CutInState::BossWarning;
-    timer = BOSS_DURATION;
+    startTime = GetNowCount();
+    duration = BOSS_DURATION;
     active = true;
 }
 
-// 更新
 void CutIn::Update()
 {
     if (!active)
@@ -33,9 +35,9 @@ void CutIn::Update()
         return;
     }
 
-    timer--;
+    int elapsedTime = GetNowCount() - startTime;
 
-    if (timer <= 0)
+    if (elapsedTime >= duration)
     {
         active = false;
         state = CutInState::None;
@@ -69,14 +71,13 @@ void CutIn::Draw()
     // ボス登場カットイン
     else if (state == CutInState::BossWarning)
     {
-        int alpha = 100 + (timer % 10) * 10;
+        int elapsedTime = GetNowCount() - startTime;
 
-        if (alpha > 200)
-        {
-            alpha = 200;
-        }
+        // 2秒周期でゆっくり明るさを変化
+        float wave = (sinf(elapsedTime * 3.14159f / 1000.0f) + 1.0f) / 2.0f;
 
-        // 赤い点滅
+        int alpha = 70 + (int)(wave * 50);
+
         SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
 
         DrawBox(
@@ -87,8 +88,7 @@ void CutIn::Draw()
 
         SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 
-        // Danger文字
-        const char* danger = "!!!Danger!!!";
+        const char* danger = "!!Danger!!";
 
         int fontSize = 80;
         SetFontSize(fontSize);
