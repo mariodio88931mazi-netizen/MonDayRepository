@@ -1,3 +1,4 @@
+#include "DxLib.h"
 #include <cmath>
 #include <vector>
 #include <algorithm>
@@ -5,22 +6,26 @@
 #include <utility>
 #include <cstdlib>
 #include <ctime>
-#include "DxLib.h"
-#include "Game.h"
-#include "Enemy.h"
-#include "Sword.h"
+
 #include "Bird.h"
 #include "Boss.h"
-#include "Feather.h"
-#include "skeleton.h"
-#include "Player.h"
-#include "Scene.h"
-#include "ImageManager.h"
-#include "DamageText.h"
-#include "StageManager.h"
+#include "BossHP.h"
+#include "Config.h"
 #include "CutIn.h"
-#include "SwordCamera.h"
+#include "DamageText.h"
+#include "Enemy.h"
+#include "Feather.h"
+#include "Game.h"
+#include "ImageManager.h"
 #include "MouseControl.h"
+#include "Player.h"
+#include "PlayerHP.h"
+#include "Scene.h"
+#include "skeleton.h"
+#include "StageManager.h"
+#include "Sword.h"
+#include "SwordCamera.h"
+
 
 
 // ---------------------------------
@@ -105,7 +110,6 @@ namespace
 	bool pendingSpecial = false;
 	bool pendingBossSpawn = false;
 
-
     std::vector<std::unique_ptr<Enemy>> enemies;
 
     StageManager stageManager;
@@ -115,65 +119,6 @@ namespace
     int worldScreen = -1;
 }
 
-    /// --------------------------
-    /// デバッグ用
-    /// --------------------------
-    void DrawCollisionDebug()
-    {
-        // 剣の線分座標
-        float startX, startY;
-        float endX, endY;
-
-        sword.GetSwordSegment(
-            startX, startY,
-            endX, endY
-        );
-
-        // 剣の当たり判定を赤い線で表示
-        DrawLine(
-            (int)startX,
-            (int)startY,
-            (int)endX,
-            (int)endY,
-            GetColor(255, 0, 0),
-            5
-        );
-
-        // 剣の根元を黄色い円で表示
-        DrawCircle(
-            (int)startX,
-            (int)startY,
-            8,
-            GetColor(255, 255, 0),
-            TRUE
-        );
-
-        // 剣の先端を緑色の円で表示
-        DrawCircle(
-            (int)endX,
-            (int)endY,
-            8,
-            GetColor(0, 255, 0),
-            TRUE
-        );
-
-        // 敵の当たり判定を青い円で表示
-        for (auto& enemy : enemies)
-        {
-            if (!enemy->IsAlive())
-            {
-                continue;
-            }
-
-            DrawCircle(
-                (int)enemy->GetX(),
-                (int)enemy->GetY(),
-                (int)enemy->GetRadius(),
-                GetColor(0, 150, 255),
-                FALSE
-            );
-        }
-    }
 // ---------------------------------
 // ゲーム初期化
 // ---------------------------------
@@ -224,7 +169,7 @@ namespace
 
         // プレイヤーの初期化
         player.Initialize(
-            10,//hp
+            player.GetMaxHP(),//hp
             640.0f,//ｘ
             360.0f,//ｙ
             0,//exp
@@ -376,8 +321,6 @@ namespace
 // ---------------------------------
     void GameUpdate()
     {
-        if (gameOver) return;
-
         // ゲーム内マウス座標を更新
         UpdateMouseControl();
 
@@ -474,8 +417,13 @@ namespace
         {
             enemy->Update();
         }
-        sword.Update();
-        player.Update();
+
+        if (!gameOver)
+        {
+            sword.Update();
+            player.Update();
+        }
+        
 
         for (auto& feather : feathers)
         {
@@ -764,6 +712,12 @@ namespace
                 {
                     int actualDamage = player.TakeDamage(2);
 
+                    if (!player.IsAlive())
+                    {
+                        gameOver = true;
+                        return;
+                    }
+
                     if (actualDamage > 0)
                     {
                         damageTaken += actualDamage;
@@ -1040,57 +994,20 @@ void GameDraw()
     // ---------------------------------
     // ボスHPバー
     // ---------------------------------
-
     for (auto& enemy : enemies)
     {
         Boss* bossEnemy = dynamic_cast<Boss*>(enemy.get());
 
         if (bossEnemy != nullptr && bossEnemy->IsAlive())
         {
-            int barX = 500;
-            int barY = 850;
-            int barWidth = 920;
-            int barHeight = 25;
-
-            int white = GetColor(255, 255, 255);
-            int red = GetColor(220, 30, 30);
-            int gray = GetColor(60, 60, 60);
-
-            int maxHP = bossEnemy->GetMaxHP();
-            int currentHP = bossEnemy->GetHP();
-
-            if (maxHP > 0)
-            {
-                float ratio = (float)currentHP / maxHP;
-                int currentWidth = (int)(barWidth * ratio);
-
-                DrawBox(
-                    barX, barY,
-                    barX + barWidth, barY + barHeight,
-                    gray, TRUE
-                );
-
-                DrawBox(
-                    barX, barY,
-                    barX + currentWidth, barY + barHeight,
-                    red, TRUE
-                );
-
-                DrawBox(
-                    barX, barY,
-                    barX + barWidth, barY + barHeight,
-                    white, FALSE
-                );
-
-                DrawFormatString(
-                    barX, barY + 30,
-                    white,
-                    "HAWK HP : %d / %d",
-                    currentHP, maxHP
-                );
-            }
+            BossHP_Bar(bossEnemy);
         }
     }
+
+    //
+    // プレイヤーのHPバー
+    //
+    PlayerHP_Bar(&player);
 
     SetFontSize(25);
 

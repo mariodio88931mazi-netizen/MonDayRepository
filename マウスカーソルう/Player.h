@@ -3,10 +3,12 @@
 class Player
 {
 private:
-    int HP;                 // 体力
+    int MaxHP;              // 最大体力
+    int HP;                 // HP
     int EXP;                // 経験値
     int Level;              // レベル
     int Powor;              // 攻撃力
+    int PulsHP = 0;         // 追加HP
 
     float X, Y;             // 現在の座標
     float targetX, targetY; // 目標座標
@@ -17,6 +19,7 @@ private:
     int invincibleTimer;     // 無敵時間
     int invincibleDuration;  // 無敵時間の長さ
 
+    
 public:
     void Initialize(
         int hp,
@@ -36,10 +39,12 @@ public:
     void HitCheck();
     int TakeDamage(int damage);
 
-    // 追加する関数
     float GetX() const;
     float GetY() const;
+    int GetMaxHP() const;
     int GetHP() const;
+    float GetPulsHP() const;
+    void AddPulsHP(int value);
     bool IsAlive() const;
     bool IsInvincible() const;
 };

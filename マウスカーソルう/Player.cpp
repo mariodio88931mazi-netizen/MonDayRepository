@@ -1,4 +1,5 @@
 #include "Player.h"
+#include "Config.h"
 #include "DxLib.h"
 #include "Game.h"
 #include "MouseControl.h"
@@ -14,7 +15,8 @@ void Player::Initialize(
     bool alivecheck
 )
 {
-    HP = hp;
+    MaxHP = hp;
+    HP = MaxHP;
     EXP = exp;
     Level = level;
     Powor = AttackPowor;
@@ -67,12 +69,6 @@ void Player::Draw()
         );
     }
 
-    DrawFormatString(
-        20, 50,
-        GetColor(255, 255, 255),
-        "PLAYER HP : %d",
-        HP
-    );
 }
 
 int Player::TakeDamage(int damage)
@@ -110,6 +106,14 @@ void Player::LevelUp()
 
 }
 
+void Player::AddPulsHP(int value)
+{
+    if (value > 0)
+    {
+        PulsHP += value;
+    }
+}
+
 float Player::GetX() const
 {
     return X;
@@ -120,9 +124,19 @@ float Player::GetY() const
     return Y;
 }
 
+int Player::GetMaxHP() const
+{
+    return P_first_HP + PulsHP;
+}
+
 int Player::GetHP() const
 {
     return HP;
+}
+
+float Player::GetPulsHP() const
+{
+    return PulsHP;
 }
 
 bool Player::IsAlive() const
@@ -137,5 +151,5 @@ bool Player::IsInvincible() const
 
 void Player::HitCheck()
 {
-    // ¡‰ñ‚ÍGame.cpp‘¤‚Å“G‚Æ‚ÌÚG”»’è‚ğs‚¤
+   
 }

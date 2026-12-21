@@ -1,6 +1,7 @@
 #include "Dxlib.h"
 #include "Game.h"
 #include "MouseControl.h"
+#include "ImageManager.h"
 
 // ステージ選択用変数の実体
 bool isPushUp = false;
@@ -11,6 +12,10 @@ const int stageMax = 3;
 int stageSelect = 0;
 
 float mouseSensitivity = 1.0f;
+
+double GameOverX;
+double G_scrollspeed;
+int ScreenWidth;
 
 void StartScene()
 {
@@ -77,19 +82,11 @@ void StartScene()
 
 void GameOver()
 {
-    // ゲーム画面
-    DrawExtendGraph(
-        static_cast<int>(0.0),
-        0,
-        static_cast<int>(1300),
-        1080,
-        BackGround,
-        FALSE);
-
-    DrawFormatString(
-        525, 250,
-        GetColor(255, 0, 0),
-        "GAME OVER"
+    DrawGraph(
+        static_cast<int>(GameOverX),
+        240,
+        ImageManager::GetGameOverGraph(),
+        TRUE
     );
 }
 
@@ -104,21 +101,7 @@ void ResultScene(
     int damageTaken,
     bool finalClear)
 {
-    // 背景を暗くする
-    //SetDrawBlendMode(DX_BLENDMODE_ALPHA, 170);
-    //DrawBox(
-    //    0, 0, 1920, 1080,
-    //    GetColor(0, 0, 0),
-    //    TRUE
-    //);
-    //SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
-
     // リザルトパネル
-    //DrawBox(
-    //    510, 230, 1410, 850,
-    //    GetColor(35, 35, 45),
-    //    TRUE
-    //);
     SetDrawBlendMode(DX_BLENDMODE_ALPHA, 170);
     DrawBox(
         450, 230, 1400, 830,

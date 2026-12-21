@@ -34,6 +34,9 @@ public:
     // タイトルロゴ画像
     static int GetTitleGraph();
 
+    // ゲームオーバー画像
+    static int GetGameOverGraph();
+
     // マウスアイコン画像
     static int GetMouseIcon();
 };

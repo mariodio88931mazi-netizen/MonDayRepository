@@ -99,7 +99,7 @@ void CutIn::Draw()
         );
 
         DrawString(
-            (1920 - textWidth) / 2,
+            720,
             500,
             danger,
             GetColor(255, 0, 0)

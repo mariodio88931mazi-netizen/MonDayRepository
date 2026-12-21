@@ -19,15 +19,33 @@
     <Filter Include="ヘッダー ファイル\Enemy">
       <UniqueIdentifier>{db80ace6-f237-486f-b92a-9fea3492fd4f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\Enemy\Bird">
+      <UniqueIdentifier>{3de8fbea-50aa-4770-a856-699332449df5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\Enemy\Bird">
+      <UniqueIdentifier>{07df2645-44be-4d91-a383-af0eb5f2f865}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\UI">
+      <UniqueIdentifier>{57de7b85-faa7-40ac-9d71-309cf830f7d7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\UI">
+      <UniqueIdentifier>{eab14e5a-bcba-4e0a-84c6-599cb9d2d2a6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\Pleyable">
+      <UniqueIdentifier>{27498582-4719-4341-bb3b-dd85d8821395}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\Pleyable\Wepon">
+      <UniqueIdentifier>{ddd9e7d4-a6a1-4ce3-9628-8a578c6b2ddb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\Playable">
+      <UniqueIdentifier>{e672d450-ea38-414c-abfe-49017b64f983}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\Playable\Wepon">
+      <UniqueIdentifier>{807b5f18-fcd4-4785-9893-873b1dd5f74f}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Game.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="Sword.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="Enemy.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="main.cpp">
@@ -36,20 +54,11 @@
     <ClCompile Include="Shop.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Player.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
     <ClCompile Include="Scene.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="ImageManager.cpp">
       <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="DamageText.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="Bird.cpp">
-      <Filter>ソース ファイル\Enemy</Filter>
     </ClCompile>
     <ClCompile Include="skeleton.cpp">
       <Filter>ソース ファイル\Enemy</Filter>
@@ -63,30 +72,45 @@
     <ClCompile Include="Feather.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="CutIn.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
     <ClCompile Include="SwordCamera.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="MouseControl.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Bird.cpp">
+      <Filter>ソース ファイル\Enemy\Bird</Filter>
+    </ClCompile>
+    <ClCompile Include="Yakitori.cpp">
+      <Filter>ソース ファイル\Enemy\Bird</Filter>
+    </ClCompile>
+    <ClCompile Include="BossHP.cpp">
+      <Filter>ソース ファイル\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayerHP.cpp">
+      <Filter>ソース ファイル\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Sword.cpp">
+      <Filter>ソース ファイル\Pleyable\Wepon</Filter>
+    </ClCompile>
+    <ClCompile Include="Player.cpp">
+      <Filter>ソース ファイル\Pleyable</Filter>
+    </ClCompile>
+    <ClCompile Include="Enemy.cpp">
+      <Filter>ソース ファイル\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="CutIn.cpp">
+      <Filter>ソース ファイル\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="DamageText.cpp">
+      <Filter>ソース ファイル\UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Enemy.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="Sword.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="Shop.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="Player.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Scene.h">
@@ -94,12 +118,6 @@
     </ClInclude>
     <ClInclude Include="ImageManager.h">
       <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="DamageText.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="Bird.h">
-      <Filter>ヘッダー ファイル\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="skeleton.h">
       <Filter>ヘッダー ファイル\Enemy</Filter>
@@ -113,13 +131,40 @@
     <ClInclude Include="Feather.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="CutIn.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="SwordCamera.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="MouseControl.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Bird.h">
+      <Filter>ヘッダー ファイル\Enemy\Bird</Filter>
+    </ClInclude>
+    <ClInclude Include="Yakitori.h">
+      <Filter>ヘッダー ファイル\Enemy\Bird</Filter>
+    </ClInclude>
+    <ClInclude Include="BossHP.h">
+      <Filter>ヘッダー ファイル\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerHP.h">
+      <Filter>ヘッダー ファイル\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Sword.h">
+      <Filter>ヘッダー ファイル\Playable\Wepon</Filter>
+    </ClInclude>
+    <ClInclude Include="Player.h">
+      <Filter>ヘッダー ファイル\Playable</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemy.h">
+      <Filter>ヘッダー ファイル\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="CutIn.h">
+      <Filter>ヘッダー ファイル\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="DamageText.h">
+      <Filter>ヘッダー ファイル\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Config.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>
