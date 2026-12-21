@@ -130,4 +130,7 @@ public:
     bool IsAllStagesCleared() const;
 
     void ClearSpawnRequests();
+
+    // リザルト画面から次のステージへ進む
+    void ProceedToNextStage();
 };

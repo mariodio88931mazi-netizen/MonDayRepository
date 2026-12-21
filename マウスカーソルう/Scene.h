@@ -9,12 +9,26 @@ extern bool isPushDown;
 extern bool isPushUp;
 
 enum Scene {
-	Start,
-	Init,
-	Game,
-	End
+    Start,
+    Settings,  // 設定画面
+    Init,
+    Game,
+    End
 };
 
 void StartScene();
+int GetTitleButton(int mouseX, int mouseY);
+int GetSettingsButton(int mouseX, int mouseY);
+void SettingsScene();
 
 void GameOver();
+void GameClear();
+
+void ResultScene(int score, int stage, int damageTaken, bool finalClear);
+
+
+
+
+
+// マウス感度
+extern float mouseSensitivity;

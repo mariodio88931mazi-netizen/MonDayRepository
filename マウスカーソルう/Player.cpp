@@ -1,6 +1,7 @@
 #include "Player.h"
 #include "DxLib.h"
 #include "Game.h"
+#include "MouseControl.h"
 
 void Player::Initialize(
     int hp,
@@ -36,9 +37,8 @@ void Player::Update()
 {
     if (!alive) return;
 
-    int mouseX, mouseY;
-
-    GetMousePoint(&mouseX, &mouseY);
+    int mouseX = GetGameMouseX();
+    int mouseY = GetGameMouseY();
 
     X += (mouseX - X) * move;
     Y += (mouseY - Y) * move;

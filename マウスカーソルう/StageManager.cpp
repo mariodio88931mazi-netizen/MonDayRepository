@@ -5,6 +5,7 @@
 namespace
 {
     const int MAX_STAGE = 3;
+    const int PLAYABLE_STAGE_COUNT = 1;
 
     // --------------------------------
     // 編隊を生成する
@@ -433,31 +434,84 @@ void StageManager::SpawnCurrentFleet()
 // --------------------------------
 // ウェーブ全滅通知
 // --------------------------------
-
-    void StageManager::NotifyFleetDefeated()
+void StageManager::NotifyFleetDefeated()
+{
+    // ステージクリア済みなら何もしない
+    if (allStagesCleared)
     {
-        // まだ全艦隊が出現していないなら進まない
-        if (!allFleetsSpawned)
-        {
-            return;
-        }
+        return;
+    }
 
-        // 次のウェーブへ
-        currentWaveIndex++;
+    // ボス出現・撃破待ちなら何もしない
+    if (waitingForBossDefeat || bossSpawnRequested)
+    {
+        return;
+    }
 
-        currentFleetIndex = 0;
+    // データが存在しない場合
+    if (currentData == nullptr)
+    {
+        return;
+    }
 
-        // 次のウェーブがある
-        if (currentWaveIndex < currentData->waveCount)
-        {
-            SpawnCurrentFleet();
-            return;
-        }
+    // すべてのウェーブが終了している場合
+    if (currentWaveIndex >= currentData->waveCount)
+    {
+        return;
+    }
 
-        // 全ウェーブ終了。ボス出現
+    // 次のウェーブへ
+    currentWaveIndex++;
+
+    // すべてのウェーブが終了したか確認
+    if (currentWaveIndex >= currentData->waveCount)
+    {
         bossSpawnRequested = true;
         waitingForBossDefeat = true;
+        return;
     }
+
+    // 次のウェーブを開始
+    SpawnCurrentFleet();
+}
+
+// --------------------------------
+// ボス撃破通知
+// --------------------------------
+void StageManager::NotifyBossDefeated()
+{
+    // ボス撃破待ちでなければ何もしない
+    if (!waitingForBossDefeat)
+    {
+        return;
+    }
+
+    // ボス撃破待ちを解除
+    waitingForBossDefeat = false;
+
+    // 最終ステージならゲームクリア
+    if (currentStage >= PLAYABLE_STAGE_COUNT)
+    {
+        allStagesCleared = true;
+    }
+}
+
+// --------------------------------
+// 次のステージへ進む
+// --------------------------------
+void StageManager::ProceedToNextStage()
+{
+    if (allStagesCleared ||
+        currentStage >= PLAYABLE_STAGE_COUNT)
+    {
+        return;
+    }
+
+    currentStage++;
+
+    LoadStage(currentStage);
+    SpawnCurrentFleet();
+}
 
 // --------------------------------
 // 更新
@@ -558,32 +612,4 @@ bool StageManager::IsWaitingForBossDefeat() const
 bool StageManager::IsAllStagesCleared() const
 {
     return allStagesCleared;
-}
-
-// --------------------------------
-// ボス撃破通知
-// --------------------------------
-void StageManager::NotifyBossDefeated()
-{
-    // ボス撃破待ちでなければ何もしない
-    if (!waitingForBossDefeat)
-    {
-        return;
-    }
-
-    // 最終ステージならゲームクリア
-    if (currentStage >= MAX_STAGE)
-    {
-        waitingForBossDefeat = false;
-        allStagesCleared = true;
-        return;
-    }
-
-    // 次のステージへ
-    currentStage++;
-
-    LoadStage(currentStage);
-
-    // 次のステージの最初のウェーブを開始
-    SpawnCurrentFleet();
 }

@@ -1,3 +1,4 @@
+
 #include "DxLib.h"
 #include "Game.h"
 #include "Scene.h"
@@ -18,60 +19,134 @@ int WINAPI WinMain(
     }
 
     SetDrawScreen(DX_SCREEN_BACK);
-    SetMouseDispFlag(FALSE);
 
-    // ゲーム初期化
     if (!GameInitialize())
     {
         DxLib_End();
         return -1;
     }
 
-    // true：タイトル画面、false：ゲーム画面
-    bool isTitle = true;
-    bool oldEnter = false;
+    // 現在のシーン
+    Scene currentScene = Start;
 
-    // メインループ
+    bool oldEnter = false;
+    int oldMouseInput = 0;
+
     while (ProcessMessage() == 0 &&
         CheckHitKey(KEY_INPUT_ESCAPE) == 0)
     {
         ClearDrawScreen();
 
-        // Enterキーの押した瞬間を検出
         bool enter = CheckHitKey(KEY_INPUT_RETURN) != 0;
         bool enterPressed = enter && !oldEnter;
         oldEnter = enter;
 
-       
-
-        if (isTitle)
+        switch (currentScene)
+        {
+        case Start:
         {
             StartScene();
 
-            // Enterキーでゲーム開始
-            if (enterPressed)
+            int mouseX, mouseY;
+            GetMousePoint(&mouseX, &mouseY);
+
+            int mouseInput = GetMouseInput();
+
+            bool leftClick =
+                (mouseInput & MOUSE_INPUT_LEFT) != 0;
+
+            bool clickPressed = leftClick && !(
+                (oldMouseInput & MOUSE_INPUT_LEFT) != 0
+                );
+
+            if (clickPressed)
             {
-                isTitle = false;
+                int button = GetTitleButton(mouseX, mouseY);
+
+                if (button == 1)
+                {
+                    currentScene = Game;
+                }
+                else if (button == 2)
+                {
+                    currentScene = Settings;
+                }
             }
+
+            oldMouseInput = mouseInput;
+
+            break;
         }
-        else
+
+        case Settings:
         {
+            SettingsScene();
+
+            int mouseX, mouseY;
+            GetMousePoint(&mouseX, &mouseY);
+
+            int mouseInput = GetMouseInput();
+
+            bool leftClick =
+                (mouseInput & MOUSE_INPUT_LEFT) != 0;
+
+            bool clickPressed = leftClick &&
+                !(oldMouseInput & MOUSE_INPUT_LEFT);
+
+            if (clickPressed)
+            {
+                int button = GetSettingsButton(mouseX, mouseY);
+
+                if (button == 1)
+                {
+                    mouseSensitivity = 0.5f;
+                }
+                else if (button == 2)
+                {
+                    mouseSensitivity = 1.0f;
+                }
+                else if (button == 3)
+                {
+                    mouseSensitivity = 1.5f;
+                }
+                else if (button == 4)
+                {
+                    currentScene = Start;
+                }
+            }
+
+            oldMouseInput = mouseInput;
+
+            break;
+        }
+
+            break;
+
+        case Game:
+            SetMouseDispFlag(FALSE);
+
             if (IsGameOver())
             {
-                // ゲームオーバー画面
                 GameOver();
             }
             else
             {
-                // ゲーム画面
                 GameUpdate();
                 GameDraw();
             }
+
+            break;
+
+        case Init:
+            break;
+
+        case End:
+            break;
         }
+
         ScreenFlip();
     }
 
-    // ゲーム終了処理
     GameFinalize();
 
     DxLib_End();

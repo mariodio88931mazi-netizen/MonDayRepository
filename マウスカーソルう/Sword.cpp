@@ -1,6 +1,7 @@
 #include "Sword.h"
 #include "DxLib.h"
 #include "ImageManager.h"
+#include "MouseControl.h"
 #include <string>
 #include <cmath>
 #include<math.h>
@@ -40,6 +41,11 @@ namespace
 
         return sqrtf(dx * dx + dy * dy);
     }
+}
+
+namespace
+{
+    const float MOUSE_SENSITIVITY = 0.5f;
 }
 
 // 画像読み込み
@@ -128,8 +134,8 @@ void Sword::Update()
             attack = false;
 
             // マウスの現在位置に剣を戻す
-            int mouseX, mouseY;
-            GetMousePoint(&mouseX, &mouseY);
+            int mouseX = GetGameMouseX();
+            int mouseY = GetGameMouseY();
 
             x = (float)mouseX;
             y = (float)mouseY;
@@ -156,11 +162,8 @@ void Sword::Update()
         oldEndX, oldEndY
     );
 
-    int mouseX;
-    int mouseY;
-
-    // マウスの現在位置を取得
-    GetMousePoint(&mouseX, &mouseY);
+    int mouseX = GetGameMouseX();
+    int mouseY = GetGameMouseY();
 
     // 剣の位置を更新
     x += (mouseX - x) * easing;

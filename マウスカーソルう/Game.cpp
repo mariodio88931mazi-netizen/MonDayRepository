@@ -20,6 +20,7 @@
 #include "StageManager.h"
 #include "CutIn.h"
 #include "SwordCamera.h"
+#include "MouseControl.h"
 
 
 // ---------------------------------
@@ -77,6 +78,19 @@ int oldMouseY = 0;
 
 // 右クリックの入力状態
 bool oldRightClick = false;
+
+// リザルト画面
+bool isResultActive = false;
+bool isFinalClear = false;
+
+// リザルト情報
+int resultScore = 0;
+int resultDefeatedCount = 0;
+int resultDamageTaken = 0;
+
+// ゲーム中の集計
+int defeatedCount = 0;
+int damageTaken = 0;
 // ---------------------------------
 // ゲーム内オブジェクト
 // ---------------------------------
@@ -168,6 +182,18 @@ namespace
     {
         gameOver = false;
 
+        score = 0;
+
+        isResultActive = false;
+        isFinalClear = false;
+
+        resultScore = 0;
+        resultDefeatedCount = 0;
+        resultDamageTaken = 0;
+
+        defeatedCount = 0;
+        damageTaken = 0;
+
         // 画像読み込み
         if (!ImageManager::Initialize())
         {
@@ -258,6 +284,12 @@ namespace
             return false;
         }
 
+        GetMousePoint(&oldMouseX, &oldMouseY);
+        oldRightClick = false;
+
+        // 追加
+        InitializeMouseControl();
+
         return true;
     }
 
@@ -345,6 +377,9 @@ namespace
     void GameUpdate()
     {
         if (gameOver) return;
+
+        // ゲーム内マウス座標を更新
+        UpdateMouseControl();
 
         swordCamera.Update();
 
@@ -668,6 +703,7 @@ namespace
                     if (actualDamage > 0 && !enemy->IsAlive())
                     {
                         score += 100;
+                        defeatedCount++;
 
                         // 敵を1体倒すごとにゲージを1増やす
                         sword.AddSpecial();
@@ -727,6 +763,11 @@ namespace
                 if (distance < playerRadius + enemy->GetRadius())
                 {
                     int actualDamage = player.TakeDamage(2);
+
+                    if (actualDamage > 0)
+                    {
+                        damageTaken += actualDamage;
+                    }
                     // 実際にダメージを受けた場合だけ表示
                     if (actualDamage > 0)
                     {
@@ -805,6 +846,16 @@ namespace
         if (bossDefeated)
         {
             stageManager.NotifyBossDefeated();
+
+            isResultActive = true;
+
+            // 最終ステージか判定
+			isFinalClear = stageManager.IsAllStagesCleared();
+
+			// リザルト情報を保存
+            resultScore = score;
+            resultDefeatedCount = defeatedCount;
+            resultDamageTaken = damageTaken;
         }
 
         // ---------------------------------
@@ -1050,6 +1101,17 @@ void GameDraw()
         GetColor(255, 0, 0),
         "score : %d", score
     );
+
+    // リザルト画面
+    if (isResultActive)
+    {
+        ResultScene(
+            resultScore,
+            resultDefeatedCount,
+            resultDamageTaken,
+            isFinalClear
+        );
+    }
 }
 
 // ---------------------------------
