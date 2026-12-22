@@ -22,4 +22,5 @@ public:
     static void PlayGameClear();
     static void PlayClick();
     static void StopTitle();
+    static void SpStart();
 };

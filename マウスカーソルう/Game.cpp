@@ -384,6 +384,7 @@ void GameUpdate()
     {
         if (sword.CanStartSpecialAttack())
         {
+            soundManager.SpStart();
             cutin.StartSpecial();
             pendingSpecial = true;
 

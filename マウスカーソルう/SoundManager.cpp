@@ -14,6 +14,7 @@ namespace
     int gameClearSound = -1;
     int titleSound = -1;
     int clickSound = -1;
+    int spstartSound = -1;
 }
 
 bool SoundManager::Initialize()
@@ -29,6 +30,7 @@ bool SoundManager::Initialize()
     gameClearSound = LoadSoundMem("sound/GameClear.mp3");
     titleSound = LoadSoundMem("sound/Title.mp3");
     clickSound = LoadSoundMem("sound/Click.mp3");
+    spstartSound = LoadSoundMem("sound/SpStart.mp3");
 
     return attackSound != -1 &&
         damageSound != -1 &&
@@ -38,7 +40,8 @@ bool SoundManager::Initialize()
         gameOverBgmSound != -1 &&
         gameClearSound != -1 &&
         titleSound != -1 &&
-        clickSound != -1;
+        clickSound != -1 &&
+        spstartSound != -1;
 }
 
 void SoundManager::PlayAttack()
@@ -89,6 +92,11 @@ void SoundManager::PlayGameOverBGM()
 void SoundManager::PlayGameClear()
 {
     PlaySoundMem(gameClearSound, DX_PLAYTYPE_BACK);
+}
+
+void SoundManager::SpStart()
+{
+    PlaySoundMem(spstartSound, DX_PLAYTYPE_BACK);
 }
 
 void SoundManager::PlayClick()
