@@ -37,6 +37,9 @@ public:
     // ゲームオーバー画像
     static int GetGameOverGraph();
 
+    // 爆発
+    static int GetSwordExplosionGraph();
+
     // マウスアイコン画像
     static int GetMouseIcon();
 };

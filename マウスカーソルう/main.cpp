@@ -28,6 +28,7 @@ int WINAPI WinMain(
 
     // åªç›ÇÃÉVÅ[Éì
     Scene currentScene = Start;
+    PlayTitleBGM();
 
     bool oldEnter = false;
     int oldMouseInput = 0;
@@ -65,6 +66,7 @@ int WINAPI WinMain(
 
                 if (button == 1)
                 {
+                    StartGameBGM();
                     currentScene = Game;
                 }
                 else if (button == 2)
@@ -124,16 +126,10 @@ int WINAPI WinMain(
 
         case Game:
             SetMouseDispFlag(FALSE);
-
-            if (IsGameOver())
-            {
-                GameOver();
-            }
-            else
-            {
-                GameUpdate();
-                GameDraw();
-            }
+                
+            GameUpdate();
+            GameDraw();
+   
 
             break;
 

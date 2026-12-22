@@ -11,6 +11,7 @@ int HawkGraph;
 int FeatherGraph;
 int BlueLightGraph;
 int GameOverGraph;
+int ExplosionGraph;
 
 const int BIRD_MAX = 2;
 int Enemy_BIRD[BIRD_MAX];
@@ -28,18 +29,20 @@ bool ImageManager::Initialize()
     FeatherGraph = LoadGraph("img/enemy/Feather.png");
     BlueLightGraph = LoadGraph("img/effect/BlueLight.png");
     GameOverGraph = LoadGraph("img/GameOver.png");
+    ExplosionGraph = LoadGraph("img/Explosion.png");
 
     // ‘é‚Ìƒ{ƒX‰æ‘œ
     HawkGraph = LoadGraph("img/enemy/Boss_hawk_Idol1.png");
 
-    if (SwordGraph == -1 ||
-        BackGround == -1 ||
-        TitleGraph == -1 ||
-        MouseIcon == -1 ||
-        HawkGraph == -1 ||
-        FeatherGraph == -1 ||
-        BlueLightGraph == -1 ||
-        GameOverGraph == -1)
+    if (SwordGraph == -1        ||
+        BackGround == -1        ||
+        TitleGraph == -1        ||
+        MouseIcon == -1         ||
+        HawkGraph == -1         ||
+        FeatherGraph == -1      ||
+        BlueLightGraph == -1    ||
+        GameOverGraph == -1     ||
+        ExplosionGraph == -1)
     {
         return false;
     }
@@ -166,4 +169,9 @@ int ImageManager::GetBlueLightGraph()
 int ImageManager::GetGameOverGraph()
 {
     return GameOverGraph;
+}
+
+int ImageManager::GetSwordExplosionGraph()
+{
+    return ExplosionGraph;
 }

@@ -22,11 +22,12 @@
 #include "PlayerHP.h"
 #include "Scene.h"
 #include "skeleton.h"
+#include "SoundManager.h"
 #include "StageManager.h"
 #include "Sword.h"
 #include "SwordCamera.h"
-
-
+#include "SwordCollision.h"
+#include "SwordExplosion.h"
 
 // ---------------------------------
 // グローバル変数の実体
@@ -105,7 +106,9 @@ namespace
     Sword sword;
     Player player;
     CutIn cutin;
+    SoundManager soundManager;
     SwordCamera swordCamera;
+    SwordExplosion swordExplosion;
 
 	bool pendingSpecial = false;
 	bool pendingBossSpawn = false;
@@ -119,648 +122,516 @@ namespace
     int worldScreen = -1;
 }
 
+void PlayTitleBGM()
+{
+    soundManager.PlayTitle();
+}
+
+void StartGameBGM()
+{
+    soundManager.StopTitle();
+    soundManager.PlayBGM();
+}
+
+void ClickSound()
+{
+    soundManager.PlayClick();
+}
+
 // ---------------------------------
 // ゲーム初期化
 // ---------------------------------
+bool GameInitialize()
+{
+    gameOver = false;
 
-    bool GameInitialize()
+    score = 0;
+
+    isResultActive = false;
+    isFinalClear = false;
+
+    resultScore = 0;
+    resultDefeatedCount = 0;
+    resultDamageTaken = 0;
+
+    defeatedCount = 0;
+    damageTaken = 0;
+
+    // 画像読み込み
+    if (!ImageManager::Initialize())
     {
-        gameOver = false;
+        return false;
+    }
 
-        score = 0;
+    // 剣の画像サイズ
+    GetGraphSize(
+        ImageManager::GetSwordGraph(),
+        &imgW,
+        &imgH
+    );
 
-        isResultActive = false;
-        isFinalClear = false;
+    GetMousePoint(&oldMouseX, &oldMouseY);
+    oldRightClick = false;
 
-        resultScore = 0;
-        resultDefeatedCount = 0;
-        resultDamageTaken = 0;
+    // 剣の初期化
+    sword.Initialize(
+        ImageManager::GetSwordGraph(),
+        1,
+        640.0f,
+        360.0f,
+        angle,
+        exRate,
+        easing,
+        false
+    );
 
-        defeatedCount = 0;
-        damageTaken = 0;
+    // プレイヤーの初期化
+    player.Initialize(
+        player.GetMaxHP(),//hp
+        640.0f,//ｘ
+        360.0f,//ｙ
+        0,//exp
+        1,//レベル
+        1,//攻撃力
+        easing,//移動ヌルヌル度
+        true//生きてるか
+    );
 
-        // 画像読み込み
-        if (!ImageManager::Initialize())
-        {
-            return false;
-        }
+    bgX = 0.0;
 
-        // 剣の画像サイズ
-        GetGraphSize(
-            ImageManager::GetSwordGraph(),
-            &imgW,
-            &imgH
-        );
+    // エフェクトの初期状態
+    effectFrame = 0;
+    effectCount = 0;
+    GraphActive = false;
+    effectHitThisAttack = false;
 
-        GetMousePoint(&oldMouseX, &oldMouseY);
-        oldRightClick = false;
+    // ダメージ表記の初期化
+    damageTexts.clear();
 
-        // 剣の初期化
-        sword.Initialize(
-            ImageManager::GetSwordGraph(),
-            1,
-            640.0f,
-            360.0f,
-            angle,
+    enemies.clear();
+
+    feathers.clear();
+
+    // オブジェクト初期化
+    swordCamera.Initialize();
+    swordExplosion.Initialize();
+    stageManager.Initialize();
+    if (!soundManager.Initialize())
+    {
+        return false;
+    }
+
+    // カメラ
+    worldScreen = MakeScreen(1920, 1080, TRUE);
+
+    int worldWidth = 0;
+    int worldHeight = 0;
+
+    GetGraphSize(worldScreen, &worldWidth, &worldHeight);
+
+    printfDx(
+        "worldScreen : %d x %d\n",
+        worldWidth,
+        worldHeight
+    );
+
+    int bgWidth = 0;
+    int bgHeight = 0;
+
+    GetGraphSize(BackGround, &bgWidth, &bgHeight);
+
+    printfDx(
+        "BackGround : %d x %d\n",
+        bgWidth,
+        bgHeight
+    );
+
+    if (worldScreen == -1)
+    {
+        return false;
+    }
+
+    GetMousePoint(&oldMouseX, &oldMouseY);
+    oldRightClick = false;
+
+    // 追加
+    InitializeMouseControl();
+
+    return true;
+}
+
+//---------------------
+// 敵の生成
+//---------------------
+void SpawnEnemy(const StageSpawnData& data)
+{
+    switch (data.type)
+    {
+    case StageEnemyType::Bird:
+    {
+        auto bird = std::make_unique<Bird>();
+
+        bird->Initialize(
+            ImageManager::GetBirdGraph(0),
+            5,
+            data.x,
+            data.y,
+            data.speed,
             exRate,
-            easing,
-            false
+            true
         );
 
-        // プレイヤーの初期化
-        player.Initialize(
-            player.GetMaxHP(),//hp
-            640.0f,//ｘ
-            360.0f,//ｙ
-            0,//exp
-            1,//レベル
-            1,//攻撃力
-            easing,//移動ヌルヌル度
-            true//生きてるか
+        bird->SetAnimationGraphs(
+            ImageManager::GetBirdGraph(0),
+            ImageManager::GetBirdGraph(1)
         );
 
-        bgX = 0.0;
-
-        // エフェクトの初期状態
-        effectFrame = 0;
-        effectCount = 0;
-        GraphActive = false;
-        effectHitThisAttack = false;
-
-        // ダメージ表記の初期化
-        damageTexts.clear();
-
-        enemies.clear();
-
-        feathers.clear();
-
-        swordCamera.Initialize();
-
-        // ステージ初期化
-        stageManager.Initialize();
-
-        // カメラ
-        worldScreen = MakeScreen(1920, 1080, TRUE);
-
-        int worldWidth = 0;
-        int worldHeight = 0;
-
-        GetGraphSize(worldScreen, &worldWidth, &worldHeight);
-
-        printfDx(
-            "worldScreen : %d x %d\n",
-            worldWidth,
-            worldHeight
-        );
-
-        int bgWidth = 0;
-        int bgHeight = 0;
-
-        GetGraphSize(BackGround, &bgWidth, &bgHeight);
-
-        printfDx(
-            "BackGround : %d x %d\n",
-            bgWidth,
-            bgHeight
-        );
-
-        if (worldScreen == -1)
-        {
-            return false;
-        }
-
-        GetMousePoint(&oldMouseX, &oldMouseY);
-        oldRightClick = false;
-
-        // 追加
-        InitializeMouseControl();
-
-        return true;
+        enemies.push_back(std::move(bird));
+        break;
     }
 
-    //
-    //
-    //
-    void SpawnEnemy(const StageSpawnData& data)
+    case StageEnemyType::Skeleton:
     {
-        switch (data.type)
-        {
-        case StageEnemyType::Bird:
-        {
-            auto bird = std::make_unique<Bird>();
+        auto skeleton = std::make_unique<Skeleton>();
+        break;
+    }
+    }
+}
 
-            bird->Initialize(
-                ImageManager::GetBirdGraph(0),
-                5,
-                data.x,
-                data.y,
-                data.speed,
-                exRate,
-                true
-            );
+    // ---------------------------------
+    // ゲーム更新
+    // ---------------------------------
+void GameUpdate()
+{
+    // ゲーム内マウス座標を更新
+    UpdateMouseControl();
 
-            bird->SetAnimationGraphs(
-                ImageManager::GetBirdGraph(0),
-                ImageManager::GetBirdGraph(1)
-            );
+    swordCamera.Update();
 
-            enemies.push_back(std::move(bird));
-            break;
-        }
-
-        case StageEnemyType::Skeleton:
-        {
-            auto skeleton = std::make_unique<Skeleton>();
-
-            // ここは現在のSkeleton::Initializeの引数に合わせる
-            // まだ実際のコードを確認してから実装する
-            break;
-        }
-        }
+    // ゲームオーバー後は爆発だけ更新
+    if (gameOver)
+    {
+        swordExplosion.Update();
+        return;
     }
 
-    //
-    //
-    //
-    float PointToSegmentDistance(
-        float px, float py,
-        float ax, float ay,
-        float bx, float by)
+    int mouseInput = GetMouseInput();
+    bool rightClick = (mouseInput & MOUSE_INPUT_RIGHT) != 0;
+
+    // カットイン中
+    if (cutin.IsActive())
     {
-        float abX = bx - ax;
-        float abY = by - ay;
+        cutin.Update();
 
-        float apX = px - ax;
-        float apY = py - ay;
-
-        float lengthSquared = abX * abX + abY * abY;
-
-        if (lengthSquared == 0.0f)
+        // カットイン終了
+        if (!cutin.IsActive())
         {
-            float dx = px - ax;
-            float dy = py - ay;
-            return sqrtf(dx * dx + dy * dy);
-        }
+            // ズームを元に戻す
+            swordCamera.EndZoom();
 
-        float t = (apX * abX + apY * abY) / lengthSquared;
-
-        if (t < 0.0f) t = 0.0f;
-        if (t > 1.0f) t = 1.0f;
-
-        float closestX = ax + t * abX;
-        float closestY = ay + t * abY;
-
-        float dx = px - closestX;
-        float dy = py - closestY;
-
-        return sqrtf(dx * dx + dy * dy);
-    }
-
-// ---------------------------------
-// ゲーム更新
-// ---------------------------------
-    void GameUpdate()
-    {
-        // ゲーム内マウス座標を更新
-        UpdateMouseControl();
-
-        swordCamera.Update();
-
-        int mouseInput = GetMouseInput();
-        bool rightClick = (mouseInput & MOUSE_INPUT_RIGHT) != 0;
-
-        // カットイン中
-        if (cutin.IsActive())
-        {
-            cutin.Update();
-
-            // カットイン終了
-            if (!cutin.IsActive())
+            // 必殺技を発動
+            if (pendingSpecial)
             {
-                // ズームを元に戻す
-                swordCamera.EndZoom();
-
-                // 必殺技を発動
-                if (pendingSpecial)
-                {
-                    sword.StartSpecialAttack();
-                    pendingSpecial = false;
-                }
-
-                // ボスを生成
-                if (pendingBossSpawn)
-                {
-                    auto newBoss = std::make_unique<Boss>();
-
-                    newBoss->Initialize(
-                        ImageManager::GetHawkGraph(),
-                        300,
-                        250.0f,
-                        180.0f,
-                        0.5f
-                    );
-
-                    enemies.push_back(std::move(newBoss));
-
-                    pendingBossSpawn = false;
-                }
+                soundManager.PlaySpecial();
+                sword.StartSpecialAttack();
+                pendingSpecial = false;
             }
 
-            return;
-        }
-
-        // ---------------------------------
-        // 背景スクロール
-        // ---------------------------------
-
-        bgX += scrollSpeed;
-
-        if (bgX >= screenWidth)
-        {
-            bgX = 0.0;
-        }
-
-        // ---------------------------------
-        // 必殺技の入力処理
-        // ---------------------------------
-
-        int currentMouseX, currentMouseY;
-        GetMousePoint(&currentMouseX, &currentMouseY);
-
-        // 右クリックを押した瞬間だけ判定
-        if (rightClick && !oldRightClick)
-        {
-            if (sword.CanStartSpecialAttack())
+            // ボスを生成
+            if (pendingBossSpawn)
             {
-                cutin.StartSpecial();
-                pendingSpecial = true;
+                soundManager.StopBGM();
+                soundManager.PlayBossBGM();
+                auto newBoss = std::make_unique<Boss>();
 
-                swordCamera.StartZoom(
-                    sword.GetX(),
-                    sword.GetY()
+                newBoss->Initialize(
+                    ImageManager::GetHawkGraph(),
+                    300,
+                    250.0f,
+                    180.0f,
+                    0.5f
                 );
 
-                oldRightClick = rightClick;
-                return;
+                enemies.push_back(std::move(newBoss));
+
+                pendingBossSpawn = false;
             }
         }
 
-        // 次のフレーム用に保存
-        oldMouseX = currentMouseX;
-        oldMouseY = currentMouseY;
-        oldRightClick = rightClick;
+        return;
+    }
 
-        // ---------------------------------
-        // オブジェクト更新
-        // ---------------------------------
-        for (auto& enemy : enemies)
+    // ---------------------------------
+    // 背景スクロール
+    // ---------------------------------
+
+    bgX += scrollSpeed;
+
+    if (bgX >= screenWidth)
+    {
+        bgX = 0.0;
+    }
+
+    // ---------------------------------
+    // 必殺技の入力処理
+    // ---------------------------------
+
+    int currentMouseX, currentMouseY;
+    GetMousePoint(&currentMouseX, &currentMouseY);
+
+    // 右クリックを押した瞬間だけ判定
+    if (rightClick && !oldRightClick)
+    {
+        if (sword.CanStartSpecialAttack())
         {
-            enemy->Update();
+            cutin.StartSpecial();
+            pendingSpecial = true;
+
+            swordCamera.StartZoom(
+                sword.GetX(),
+                sword.GetY()
+            );
+
+            oldRightClick = rightClick;
+            return;
         }
+    }
 
-        if (!gameOver)
-        {
-            sword.Update();
-            player.Update();
-        }
-        
+    // 次のフレーム用に保存
+    oldMouseX = currentMouseX;
+    oldMouseY = currentMouseY;
+    oldRightClick = rightClick;
 
-        for (auto& feather : feathers)
-        {
-            feather.Update();
-        }
-        feathers.erase(
-            std::remove_if(
-                feathers.begin(),
-                feathers.end(),
-                [](const Feather& feather)
-                {
-                    return !feather.IsAlive();
-                }
-            ),
-            feathers.end()
-        );
-        // ステージ更新
-        stageManager.Update();
+    // ---------------------------------
+    // オブジェクト更新
+    // ---------------------------------
+    for (auto& enemy : enemies)
+    {
+        enemy->Update();
+    }
 
-        // ボス出現要求を確認
-        if (stageManager.ConsumeBossSpawnRequest())
-        {
-            if (stageManager.GetCurrentBossType() == BossType::Hawk)
+    if (!gameOver)
+    {
+        sword.Update();
+        player.Update();
+    }
+
+
+    for (auto& feather : feathers)
+    {
+        feather.Update();
+    }
+    feathers.erase(
+        std::remove_if(
+            feathers.begin(),
+            feathers.end(),
+            [](const Feather& feather)
             {
-                cutin.StartBossWarning();
-                pendingBossSpawn = true;
-                return;
+                return !feather.IsAlive();
             }
-        }
+        ),
+        feathers.end()
+    );
+    // ステージ更新
+    stageManager.Update();
 
-        // 通常敵の出現要求を取得
-        for (const auto& data : stageManager.GetSpawnRequests())
+    // ボス出現要求を確認
+    if (stageManager.ConsumeBossSpawnRequest())
+    {
+        if (stageManager.GetCurrentBossType() == BossType::Hawk)
         {
-            SpawnEnemy(data);
+            cutin.StartBossWarning();
+            pendingBossSpawn = true;
+            return;
         }
+    }
 
-        // 出現重複させない
-        stageManager.ClearSpawnRequests();
+    // 通常敵の出現要求を取得
+    for (const auto& data : stageManager.GetSpawnRequests())
+    {
+        SpawnEnemy(data);
+    }
 
-        // ---------------------------------
+    // 出現重複させない
+    stageManager.ClearSpawnRequests();
+
+    // ---------------------------------
     // ボスの羽攻撃
     // ---------------------------------
 
-        for (auto& enemy : enemies)
+    for (auto& enemy : enemies)
+    {
+        Boss* boss = dynamic_cast<Boss*>(enemy.get());
+
+        if (boss == nullptr) continue;
+        if (!boss->IsAlive()) continue;
+
+        // 羽の発射要求を取得
+        if (boss->BossFeather())
         {
-            Boss* boss = dynamic_cast<Boss*>(enemy.get());
+            float bossX = boss->GetX();
+            float bossY = boss->GetY();
 
-            if (boss == nullptr) continue;
-            if (!boss->IsAlive()) continue;
+            float playerX = player.GetX();
+            float playerY = player.GetY();
 
-            // 羽の発射要求を取得
-            if (boss->BossFeather())
+            // 扇状に5枚発射
+            const float angles[5] =
             {
-                float bossX = boss->GetX();
-                float bossY = boss->GetY();
+                -0.5236f,
+                -0.2618f,
+                 0.0f,
+                 0.2618f,
+                 0.5236f
+            };
 
-                float playerX = player.GetX();
-                float playerY = player.GetY();
+            for (int i = 0; i < 5; i++)
+            {
+                Feather feather;
 
-                // 扇状に5枚発射
-                const float angles[5] =
-                {
-                    -0.5236f,
-                    -0.2618f,
-                     0.0f,
-                     0.2618f,
-                     0.5236f
-                };
+                feather.Initialize(
+                    ImageManager::GetFeaTherGraph(),
+                    bossX,
+                    bossY,
+                    playerX,
+                    playerY,
+                    angles[i]
+                );
 
-                for (int i = 0; i < 5; i++)
-                {
-                    Feather feather;
-
-                    feather.Initialize(
-                        ImageManager::GetFeaTherGraph(),
-                        bossX,
-                        bossY,
-                        playerX,
-                        playerY,
-                        angles[i]
-                    );
-
-                    feathers.push_back(feather);
-                }
+                feathers.push_back(feather);
             }
         }
+    }
 
-        // ---------------------------------
-        // エフェクトアニメーション更新
-        // ---------------------------------
+    // ---------------------------------
+    // エフェクトアニメーション更新
+    // ---------------------------------
 
-        if (GraphActive)
+    if (GraphActive)
+    {
+        effectCount++;
+
+        // 5フレームごとに次の画像へ
+        if (effectCount >= EFFECT_SPEED)
         {
-            effectCount++;
+            effectCount = 0;
+            effectFrame++;
 
-            // 5フレームごとに次の画像へ
-            if (effectCount >= EFFECT_SPEED)
+            // 最後の画像まで再生したら終了
+            if (effectFrame >= ImageManager::GetEffectMax())
             {
-                effectCount = 0;
-                effectFrame++;
-
-                // 最後の画像まで再生したら終了
-                if (effectFrame >= ImageManager::GetEffectMax())
-                {
-                    GraphActive = false;
-                }
+                GraphActive = false;
             }
         }
+    }
 
-        // ---------------------------------
-        // 剣の攻撃判定
-        // ---------------------------------
+    //-------------------------
+    // 剣当たり判定取得
+    //-------------------------
+    if (!sword.GetAttack())
+    {
+        effectHitThisAttack = false;
+    }
 
-        if (!sword.GetAttack())
+    // 通常攻撃は1回だけ、必殺技は何度でも命中可能
+    if (sword.GetAttack() &&
+        (sword.IsSpecialAttacking() || !effectHitThisAttack))
+    {
+        Enemy* hitEnemy = SwordCollision(&sword, enemies);
+
+        if (hitEnemy != nullptr)
         {
-            effectHitThisAttack = false;
-        }
-
-        //&& !effectHitThisAttack
-        if (sword.GetAttack())
-        {
-            // ---------------------------------
-            // 前フレームと現在の剣の線分を取得
-            // ---------------------------------
-
-            float oldStartX, oldStartY;
-            float oldEndX, oldEndY;
-
-            float startX, startY;
-            float endX, endY;
-
-            sword.GetOldSwordSegment(
-                oldStartX, oldStartY,
-                oldEndX, oldEndY
-            );
-
-            sword.GetSwordSegment(
-                startX, startY,
-                endX, endY
-            );
-
-            // ---------------------------------
-            // 剣が移動した距離を計算
-            // ---------------------------------
-
-            float rootMove = sqrtf(
-                (startX - oldStartX) * (startX - oldStartX) +
-                (startY - oldStartY) * (startY - oldStartY)
-            );
-
-            float tipMove = sqrtf(
-                (endX - oldEndX) * (endX - oldEndX) +
-                (endY - oldEndY) * (endY - oldEndY)
-            );
-
-            // 根元と先端のうち、大きい移動距離を使う
-            float maxMove = (rootMove > tipMove) ? rootMove : tipMove;
-
-            // 約8ピクセル間隔で途中の剣を調べる
-            int steps = (int)ceilf(maxMove / 8.0f);
-
-            if (steps < 1)
+            int actualDamage =
+                hitEnemy->TakeDamage(sword.GetStrenngth());
+            soundManager.PlayAttack();
+            if (actualDamage > 0 && !hitEnemy->IsAlive())
             {
-                steps = 1;
+                score += 100;
+                defeatedCount++;
+                sword.AddSpecial();
             }
 
-            // ---------------------------------
-            // 敵とのスイープ判定
-            // ---------------------------------
-
-            for (auto& enemy : enemies)
+            if (actualDamage > 0)
             {
-                if (!enemy->IsAlive()) continue;
+                DamageText text;
 
-                const float enemyRadius = enemy->GetRadius();
-                const float swordRadius = 12.0f;
+                text.Initialize(
+                    actualDamage,
+                    hitEnemy->GetX(),
+                    hitEnemy->GetY() - 60,
+                    255, 0, 0
+                );
 
-                bool hit = false;
+                damageTexts.push_back(text);
+            }
 
-                // 前フレームから現在までの剣を順番に調べる
-                for (int i = 0; i <= steps; i++)
-                {
-                    float t = (float)i / steps;
+            effectX = hitEnemy->GetX();
+            effectY = hitEnemy->GetY();
 
-                    // 剣の根元を補間
-                    float sampleStartX =
-                        oldStartX + (startX - oldStartX) * t;
+            effectFrame = 0;
+            effectCount = 0;
+            GraphActive = true;
 
-                    float sampleStartY =
-                        oldStartY + (startY - oldStartY) * t;
-
-                    // 剣の先端を補間
-                    float sampleEndX =
-                        oldEndX + (endX - oldEndX) * t;
-
-                    float sampleEndY =
-                        oldEndY + (endY - oldEndY) * t;
-
-                    // 途中の剣と敵との距離を調べる
-                    float distance = PointToSegmentDistance(
-                        enemy->GetX(),
-                        enemy->GetY(),
-                        sampleStartX,
-                        sampleStartY,
-                        sampleEndX,
-                        sampleEndY
-                    );
-
-                    if (distance <= enemyRadius + swordRadius)
-                    {
-                        hit = true;
-                        break;
-                    }
-                }
-
-                // ---------------------------------
-                // ヒットした場合の処理
-                // ---------------------------------
-
-                if (hit)
-                {
-                    int actualDamage =
-                        enemy->TakeDamage(sword.GetStrenngth());
-
-                    if (actualDamage > 0 && !enemy->IsAlive())
-                    {
-                        score += 100;
-                        defeatedCount++;
-
-                        // 敵を1体倒すごとにゲージを1増やす
-                        sword.AddSpecial();
-                    }
-
-                    // 実際にダメージを与えた場合だけ表示
-                    if (actualDamage > 0)
-                    {
-                        DamageText text;
-
-                        text.Initialize(
-                            actualDamage,
-                            enemy->GetX(),
-                            enemy->GetY() - 60,
-                            255,
-                            0,
-                            0
-                        );
-
-                        damageTexts.push_back(text);
-                    }
-
-                    // ヒットエフェクト
-                    effectX = enemy->GetX();
-                    effectY = enemy->GetY();
-
-                    effectFrame = 0;
-                    effectCount = 0;
-                    GraphActive = true;
-
-                    // この攻撃では再度ヒットしない
-                    effectHitThisAttack = true;
-
-                    break;
-                }
+            // 通常攻撃だけ命中制限をかける
+            if (!sword.IsSpecialAttacking())
+            {
+                effectHitThisAttack = true;
             }
         }
+    }
 
+    // ---------------------------------
+    // プレイヤーと敵の接触判定
+    // ---------------------------------
+    for (auto& enemy : enemies)
+    {
+        if (!player.IsAlive()) break;
+        if (!enemy->IsAlive()) continue;
 
-        // ---------------------------------
-        // プレイヤーと敵の接触判定
-        // ---------------------------------
-        for (auto& enemy : enemies)
+        float dx = player.GetX() - enemy->GetX();
+        float dy = player.GetY() - enemy->GetY();
+
+        float distance = sqrtf(dx * dx + dy * dy);
+
+        const float playerRadius = 10.0f;
+
+        if (!player.IsInvincible())
         {
-            if (!player.IsAlive()) break;
-            if (!enemy->IsAlive()) continue;
-
-            float dx = player.GetX() - enemy->GetX();
-            float dy = player.GetY() - enemy->GetY();
-
-            float distance = sqrtf(dx * dx + dy * dy);
-
-            const float playerRadius = 10.0f;
-
-            if (!player.IsInvincible())
+            if (distance < playerRadius + enemy->GetRadius())
             {
-                if (distance < playerRadius + enemy->GetRadius())
-                {
-                    int actualDamage = player.TakeDamage(2);
+                soundManager.PlayDamage();
 
+                int actualDamage = player.TakeDamage(2);
+
+                // プレイヤー死亡
+                if (!player.IsAlive())
+                {
                     if (!player.IsAlive())
                     {
+                        // 火葬
+                        swordExplosion.Start(
+                            ImageManager::GetSwordExplosionGraph(),
+                            player.GetX(),
+                            player.GetY()
+                        );
+
+                        // ゲームオーバー音
+                        soundManager.PlayGameOver();
+                        soundManager.PlayGameOverBGM();
+
                         gameOver = true;
                         return;
                     }
-
-                    if (actualDamage > 0)
-                    {
-                        damageTaken += actualDamage;
-                    }
-                    // 実際にダメージを受けた場合だけ表示
-                    if (actualDamage > 0)
-                    {
-                        DamageText text;
-                        text.Initialize(
-                            actualDamage,
-                            player.GetX(),
-                            player.GetY() - 40,
-                            0,
-                            0,
-                            255
-                        );
-                        damageTexts.push_back(text);
-                    }
                 }
-            }
-        }
-
-        for (auto& feather : feathers)
-        {
-            if (!feather.IsAlive())continue;
-            if (!player.IsAlive())break;
-
-            float dx = player.GetX() - feather.GetX();
-            float dy = player.GetY() - feather.GetY();
-
-            float distance = sqrtf(dx * dx + dy * dy);
-
-            const float playerRadius = 10.0f;
-
-            if (!player.IsInvincible() &&
-                distance < playerRadius + feather.GetRadius())
-            {
-                int actualDamage = player.TakeDamage(2);
 
                 if (actualDamage > 0)
                 {
+                    damageTaken += actualDamage;
+                }
+                // 実際にダメージを受けた場合だけ表示
+                if (actualDamage > 0)
+                {
                     DamageText text;
-
                     text.Initialize(
                         actualDamage,
                         player.GetX(),
@@ -769,97 +640,135 @@ namespace
                         0,
                         255
                     );
-
                     damageTexts.push_back(text);
                 }
-
-                // 当たった羽を消す
-                feather.Kill();
             }
         }
-
-        // ---------------------------------
-        // ボス撃破判定
-        // ---------------------------------
-
-        bool bossDefeated = false;
-
-        for (const auto& enemy : enemies)
-        {
-            // Boss型かどうかを判定
-            Boss* bossEnemy = dynamic_cast<Boss*>(enemy.get());
-
-            if (bossEnemy != nullptr && !enemy->IsAlive())
-            {
-                bossDefeated = true;
-                break;
-            }
-        }
-
-        // ボスを倒したらステージ進行
-        if (bossDefeated)
-        {
-            stageManager.NotifyBossDefeated();
-
-            isResultActive = true;
-
-            // 最終ステージか判定
-			isFinalClear = stageManager.IsAllStagesCleared();
-
-			// リザルト情報を保存
-            resultScore = score;
-            resultDefeatedCount = defeatedCount;
-            resultDamageTaken = damageTaken;
-        }
-
-        // ---------------------------------
-        // 倒された敵を削除
-        // ---------------------------------
-
-        enemies.erase(
-            std::remove_if(
-                enemies.begin(),
-                enemies.end(),
-                [](const std::unique_ptr<Enemy>& enemy)
-                {
-                    return !enemy->IsAlive();
-                }
-            ),
-            enemies.end()
-        );
-
-        // 通常の艦隊が全滅した場合だけ通知
-        if (!bossDefeated && enemies.empty())
-        {
-            stageManager.NotifyFleetDefeated();
-        }
-        // ---------------------------------
-        // ダメージ表記の更新
-        // ---------------------------------
-
-        for (auto& text : damageTexts)
-        {
-            text.Update();
-        }
-
-        // 表示時間が終了したものを削除
-        damageTexts.erase(
-            std::remove_if(
-                damageTexts.begin(),
-                damageTexts.end(),
-                [](const DamageText& text)
-                {
-                    return !text.IsActive();
-                }
-            ),
-            damageTexts.end()
-        );
     }
+
+    for (auto& feather : feathers)
+    {
+        if (!feather.IsAlive())continue;
+        if (!player.IsAlive())break;
+
+        float dx = player.GetX() - feather.GetX();
+        float dy = player.GetY() - feather.GetY();
+
+        float distance = sqrtf(dx * dx + dy * dy);
+
+        const float playerRadius = 10.0f;
+
+        if (!player.IsInvincible() &&
+            distance < playerRadius + feather.GetRadius())
+        {
+            int actualDamage = player.TakeDamage(2);
+            soundManager.PlayDamage();
+            if (actualDamage > 0)
+            {
+                DamageText text;
+
+                text.Initialize(
+                    actualDamage,
+                    player.GetX(),
+                    player.GetY() - 40,
+                    0,
+                    0,
+                    255
+                );
+
+                damageTexts.push_back(text);
+            }
+
+            // 当たった羽を消す
+            feather.Kill();
+        }
+    }
+
+    // ---------------------------------
+    // ボス撃破判定
+    // ---------------------------------
+    bool bossDefeated = false;
+
+    for (const auto& enemy : enemies)
+    {
+        // Boss型かどうかを判定
+        Boss* bossEnemy = dynamic_cast<Boss*>(enemy.get());
+
+        if (bossEnemy != nullptr && !enemy->IsAlive())
+        {
+            bossDefeated = true;
+            break;
+        }
+    }
+
+    // ボスを倒したらステージ進行
+    if (bossDefeated)
+    {
+        stageManager.NotifyBossDefeated();
+
+        isResultActive = true;
+
+        // 最終ステージか判定
+        isFinalClear = stageManager.IsAllStagesCleared();
+        // 最終ステージクリアなら音を再生
+        if (isFinalClear)
+        {
+            soundManager.StopBGM();
+            soundManager.PlayGameClear();
+        }
+
+        // リザルト情報を保存
+        resultScore = score;
+        resultDefeatedCount = defeatedCount;
+        resultDamageTaken = damageTaken;
+    }
+
+    // ---------------------------------
+    // 倒された敵を削除
+    // ---------------------------------
+    enemies.erase(
+        std::remove_if(
+            enemies.begin(),
+            enemies.end(),
+            [](const std::unique_ptr<Enemy>& enemy)
+            {
+                return !enemy->IsAlive();
+            }
+        ),
+        enemies.end()
+    );
+
+    // 通常の艦隊が全滅した場合だけ通知
+    if (!bossDefeated && enemies.empty())
+    {
+        stageManager.NotifyFleetDefeated();
+    }
+    // ---------------------------------
+    // ダメージ表記の更新
+    // ---------------------------------
+
+    for (auto& text : damageTexts)
+    {
+        text.Update();
+    }
+
+    // 表示時間が終了したものを削除
+    damageTexts.erase(
+        std::remove_if(
+            damageTexts.begin(),
+            damageTexts.end(),
+            [](const DamageText& text)
+            {
+                return !text.IsActive();
+            }
+        ),
+        damageTexts.end()
+    );
+}
    
 // ---------------------------------
 // ゲーム描画
-// ---------------------------------
-
+// --------------------------------
 void GameDraw()
 {
     // 描画先を一時画面に変更
@@ -951,8 +860,14 @@ void GameDraw()
     }
 
     // 剣を最後に描画して明るく見せる
-    sword.Draw();
-    player.Draw();
+    if (!gameOver)
+    {
+        sword.Draw();
+        player.Draw();
+    }
+
+    // 爆発エフェクト
+    swordExplosion.Draw();
 
     // ---------------------------------
     // カメラを使ってメイン画面に表示
@@ -987,10 +902,6 @@ void GameDraw()
         worldScreen,
         TRUE
     );
-    // ---------------------------------
-    // UIはズームの外で描画
-    // ---------------------------------
-
     // ---------------------------------
     // ボスHPバー
     // ---------------------------------
@@ -1029,6 +940,12 @@ void GameDraw()
             isFinalClear
         );
     }
+
+    // ゲームオーバー画面
+    if (gameOver)
+    {
+        GameOver();
+    }
 }
 
 // ---------------------------------
@@ -1036,6 +953,8 @@ void GameDraw()
 // ---------------------------------
 void GameFinalize()
 {
+    soundManager.Finalize();
+
     if (worldScreen != -1)
     {
         DeleteGraph(worldScreen);
@@ -1048,5 +967,6 @@ void GameFinalize()
 // 取得関数
 bool IsGameOver()
 {
+    soundManager.StopBGM();
     return gameOver;
 }

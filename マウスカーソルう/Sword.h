@@ -35,6 +35,7 @@ private:
     float specialY;
     int SpTimer;
     int SpGauge;
+    int gaugeTimer;
     float glowtime;
   
     const float SPECIAL_SPEED = 55.0f;

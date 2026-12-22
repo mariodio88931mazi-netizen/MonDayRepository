@@ -103,6 +103,7 @@ void Sword::Initialize(
     specialY = 0.0f;
     SpTimer = 0;
     SpGauge  = 0;
+    gaugeTimer = 0;
 
     glowtime = 0.0f;
 }
@@ -113,6 +114,15 @@ void Sword::Update()
 {
     // 発光アニメーション用の時間
     glowtime += 0.08f;
+
+    // 5秒ごとに必殺ゲージを1増やす
+    gaugeTimer++;
+
+    if (gaugeTimer >= 300)
+    {
+        gaugeTimer = 0;
+        AddSpecial();
+    }
 
     if (specialActive)
     {
@@ -344,6 +354,7 @@ bool Sword::StartSpecialAttack()
     SpTimer = SPECIAL_DURATION;
 
     SpGauge = 0;
+    gaugeTimer = 0;
     attack = true;
 
     return true;

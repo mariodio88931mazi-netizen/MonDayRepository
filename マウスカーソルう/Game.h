@@ -71,3 +71,7 @@ float PointToSegmentDistance(
     float px, float py,
     float ax, float ay,
     float bx, float by);
+
+void PlayTitleBGM();
+void StartGameBGM();
+void ClickSound();

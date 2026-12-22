@@ -164,10 +164,13 @@
     </ClCompile>
     <ClCompile Include="Shop.cpp" />
     <ClCompile Include="skeleton.cpp" />
+    <ClCompile Include="SoundManager.cpp" />
     <ClCompile Include="StageManager.cpp" />
     <ClCompile Include="Sword.cpp" />
     <ClCompile Include="SwordCamera.cpp" />
     <ClCompile Include="BossHP.cpp" />
+    <ClCompile Include="SwordCollision.cpp" />
+    <ClCompile Include="SwordExplosion.cpp" />
     <ClCompile Include="Yakitori.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -186,10 +189,13 @@
     <ClInclude Include="Scene.h" />
     <ClInclude Include="Shop.h" />
     <ClInclude Include="skeleton.h" />
+    <ClInclude Include="SoundManager.h" />
     <ClInclude Include="StageManager.h" />
     <ClInclude Include="Sword.h" />
     <ClInclude Include="SwordCamera.h" />
     <ClInclude Include="BossHP.h" />
+    <ClInclude Include="SwordCollision.h" />
+    <ClInclude Include="SwordExplosion.h" />
     <ClInclude Include="Yakitori.h" />
   </ItemGroup>
   <ItemGroup>

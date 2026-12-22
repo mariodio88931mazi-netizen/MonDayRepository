@@ -82,10 +82,15 @@ void StartScene()
 
 void GameOver()
 {
+    int graphWidth, graphHeight;
+    int GameOverGraph = ImageManager::GetGameOverGraph();
+
+    GetGraphSize(GameOverGraph, &graphWidth, &graphHeight);
+
     DrawGraph(
-        static_cast<int>(GameOverX),
-        240,
-        ImageManager::GetGameOverGraph(),
+        (1920 - graphWidth) / 2,
+        (1080 - graphHeight) / 2,
+        GameOverGraph,
         TRUE
     );
 }

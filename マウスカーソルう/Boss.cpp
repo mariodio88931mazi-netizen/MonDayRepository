@@ -72,8 +72,6 @@ void Boss::Update()
     x = centerX + moveWidth * sinf(moveTime);
     y = centerY + moveHeight * sinf(2.0f * moveTime);
 
-    featherTimer = featherTimer++;
-
     // ˆÚ“®•ûŒü‚É‚æ‚Á‚ÄŒü‚«‚ð•ÏX
     if (x > oldX)
     {
@@ -99,6 +97,11 @@ void Boss::Draw()
 {
     if (!alive) return;
 
+    int graphWidth = 0;
+    int graphHeight = 0;
+
+    GetGraphSize(graph, &graphWidth, &graphHeight);
+
     if (trunRL)
     {
         DrawRotaGraph(
@@ -115,8 +118,8 @@ void Boss::Draw()
         DrawRotaGraph2(
             static_cast<int>(x),
             static_cast<int>(y),
-            0,
-            0,
+            graphWidth / 2,
+            graphHeight / 2,
             scale,
             0.0,
             graph,
