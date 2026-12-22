@@ -38,7 +38,7 @@ std::vector<DamageText> damageTexts;
 int imgW, imgH;
 
 double bgX = 0.0;
-double scrollSpeed = 2.0;
+double scrollSpeed = 1.0;
 int screenWidth = 1920;
 
 int mouseX, mouseY;
@@ -223,28 +223,6 @@ bool GameInitialize()
 
     // カメラ
     worldScreen = MakeScreen(1920, 1080, TRUE);
-
-    int worldWidth = 0;
-    int worldHeight = 0;
-
-    GetGraphSize(worldScreen, &worldWidth, &worldHeight);
-
-    printfDx(
-        "worldScreen : %d x %d\n",
-        worldWidth,
-        worldHeight
-    );
-
-    int bgWidth = 0;
-    int bgHeight = 0;
-
-    GetGraphSize(BackGround, &bgWidth, &bgHeight);
-
-    printfDx(
-        "BackGround : %d x %d\n",
-        bgWidth,
-        bgHeight
-    );
 
     if (worldScreen == -1)
     {
@@ -663,6 +641,28 @@ void GameUpdate()
             distance < playerRadius + feather.GetRadius())
         {
             int actualDamage = player.TakeDamage(2);
+
+            // プレイヤー死亡
+            if (!player.IsAlive())
+            {
+                if (!player.IsAlive())
+                {
+                    // 火葬
+                    swordExplosion.Start(
+                        ImageManager::GetSwordExplosionGraph(),
+                        player.GetX(),
+                        player.GetY()
+                    );
+
+                    // ゲームオーバー音
+                    soundManager.PlayGameOver();
+                    soundManager.PlayGameOverBGM();
+
+                    gameOver = true;
+                    return;
+                }
+            }
+
             soundManager.PlayDamage();
             if (actualDamage > 0)
             {
@@ -715,6 +715,7 @@ void GameUpdate()
         if (isFinalClear)
         {
             soundManager.StopBGM();
+            soundManager.StopBossBGM();
             soundManager.PlayGameClear();
         }
 

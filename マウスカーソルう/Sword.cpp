@@ -68,7 +68,7 @@ void Sword::Initialize(
     // åïä÷åW
 	graph = graphHandle;
 
-    strength = power;
+    strength = power + 4;
 
 	x = startX;
 	y = startY;
@@ -606,15 +606,14 @@ void Sword::SpPerform() const
 
     SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
 
-	DrawRotaGraph(
+    DrawRotaGraph(
         static_cast<int>(startX),
         static_cast<int>(startY),
         lightScale,
         0.0f,
-		ImageManager::GetBlueLightGraph(),
-		TRUE
-	);
-
+        ImageManager::GetBlueLightGraph(),
+        TRUE
+    );
 
     // ï`âÊê›íËÇå≥Ç…ñﬂÇ∑
     SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);

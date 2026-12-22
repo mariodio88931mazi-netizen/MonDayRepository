@@ -68,7 +68,6 @@ void Player::Draw()
             TRUE
         );
     }
-
 }
 
 int Player::TakeDamage(int damage)
@@ -149,7 +148,7 @@ bool Player::IsInvincible() const
     return invincibleTimer > 0;
 }
 
-void Player::HitCheck()
-{
-   
-}
+//bool Player::HitCheck()
+//{
+//
+//}

@@ -38,6 +38,7 @@ void Feather::Initialize(
     float dx = targetX - startX;
     float dy = targetY - startY;
 
+    // -tan(X/Y)‚ÅŠp“x‚ğŒˆ‚ß‚é
     angle = atan2f(dy, dx);
 
     // îó‚ÉL‚°‚éŠp“x‚ğ’Ç‰Á

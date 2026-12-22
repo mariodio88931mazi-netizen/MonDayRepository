@@ -62,6 +62,7 @@ int WINAPI WinMain(
 
             if (clickPressed)
             {
+                ClickSound();
                 int button = GetTitleButton(mouseX, mouseY);
 
                 if (button == 1)

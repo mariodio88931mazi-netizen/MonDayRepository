@@ -73,11 +73,12 @@ void StartScene()
         GetColor(255, 255, 255)
     );
 
-    DrawString(
+    // ƒoƒO’†
+    /*DrawString(
         890, 695,
         "SETTINGS",
         GetColor(255, 255, 255)
-    );
+    );*/
 }
 
 void GameOver()

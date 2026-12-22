@@ -42,4 +42,7 @@ public:
 
     // マウスアイコン画像
     static int GetMouseIcon();
+
+    // 裏ボス
+    static int GetUrabosu();
 };

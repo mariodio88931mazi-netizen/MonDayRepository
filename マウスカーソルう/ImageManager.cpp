@@ -12,6 +12,8 @@ int FeatherGraph;
 int BlueLightGraph;
 int GameOverGraph;
 int ExplosionGraph;
+int TakomuraGraph;
+int TakomuraNeckGraph;
 
 const int BIRD_MAX = 2;
 int Enemy_BIRD[BIRD_MAX];
@@ -26,13 +28,15 @@ bool ImageManager::Initialize()
     BackGround = LoadGraph("img/BackGround.png");
     TitleGraph = LoadGraph("img/Title.png");
     MouseIcon = LoadGraph("img/Mouseicon.png");
-    FeatherGraph = LoadGraph("img/enemy/Feather.png");
+    FeatherGraph = LoadGraph("img/enemy/neck_takomura.png");// Feather.png
     BlueLightGraph = LoadGraph("img/effect/BlueLight.png");
     GameOverGraph = LoadGraph("img/GameOver.png");
     ExplosionGraph = LoadGraph("img/Explosion.png");
+    TakomuraGraph = LoadGraph("img/ememy/Takomura.png");
+
 
     // ‘é‚Ìƒ{ƒX‰æ‘œ
-    HawkGraph = LoadGraph("img/enemy/Boss_hawk_Idol1.png");
+    HawkGraph = LoadGraph("img/enemy/takomura.png");// Boss_hawk_Idol1.png
 
     if (SwordGraph == -1        ||
         BackGround == -1        ||
@@ -174,4 +178,9 @@ int ImageManager::GetGameOverGraph()
 int ImageManager::GetSwordExplosionGraph()
 {
     return ExplosionGraph;
+}
+
+int ImageManager::GetUrabosu()
+{
+    return 
 }

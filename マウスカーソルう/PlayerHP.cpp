@@ -9,8 +9,8 @@ void PlayerHP_Bar(Player* player)
         return;
     }
 
-    int barX = 10;
-    int barY = 50;
+    int barX = 20;
+    int barY = 100;
     int barHeight = 25;
 
     int white = GetColor(255, 255, 255);

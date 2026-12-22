@@ -19,7 +19,9 @@ private:
     int invincibleTimer;     // 無敵時間
     int invincibleDuration;  // 無敵時間の長さ
 
-    
+    bool P_IsHit;
+
+
 public:
     void Initialize(
         int hp,
@@ -36,7 +38,7 @@ public:
     void Update();
     void LevelUp();
 
-    void HitCheck();
+    bool HitCheck();// ダメージ食らった。ダメージエフェクト用
     int TakeDamage(int damage);
 
     float GetX() const;
